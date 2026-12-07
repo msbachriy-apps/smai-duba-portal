@@ -11,10 +11,20 @@
             asset('storage/seeders/facility-perpus.jpg'),
         ])));
         $heroTitleCustom = $identitas?->getTranslation('title', $currentLocale, false);
-        $heroTitleText = ($heroTitleCustom && !in_array($heroTitleCustom, ['Identitas Sekolah', 'School Identity', 'هوية المدرسة'], true))
+        $heroTitleText = ($heroTitleCustom && !in_array($heroTitleCustom, [
+            'Identitas Sekolah',
+            'School Identity',
+            'هوية المدرسة',
+            'SMA Al-Itsbatiyah Darul Ulum Banyuanyar',
+            'Al-Itsbatiyah Islamic Senior High School Darul Ulum Banyuanyar',
+            'مدرسة الإثباتية الثانوية الإسلامية دار العلوم بانيوانيار',
+        ], true))
             ? $heroTitleCustom
             : __('hero_title');
-        $heroSubtitleText = $identitas?->getTranslation('subtitle', $currentLocale, false) ?: __('hero_subtitle');
+        $heroSubtitleCustom = $identitas?->getTranslation('subtitle', $currentLocale, false);
+        $heroSubtitleText = ($heroSubtitleCustom && !str_starts_with($heroSubtitleCustom, 'NPSN:') && !str_starts_with($heroSubtitleCustom, 'الرقم الوطني'))
+            ? $heroSubtitleCustom
+            : __('hero_subtitle');
     @endphp
 
     {{-- 2. Hero Section (Full-Width Immersive Editorial Banner with Auto-Sliding Background) --}}
@@ -72,14 +82,15 @@
 
         <div class="relative z-10 max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl w-full">
             <div class="max-w-2xl flex flex-col items-start gap-4 lg:gap-5 text-start">
-                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-footer-forest/80 backdrop-blur-sm border border-gold-accent/40 text-on-footer">
-                    <span class="w-2 h-2 rounded-full bg-lime-accent shrink-0" aria-hidden="true"></span>
-                    <span class="text-label-md">{{ __('hero_badge') }}</span>
-                </span>
+                <div class="space-y-2 sm:space-y-2.5">
+                    <p class="text-xs sm:text-sm font-bold uppercase tracking-[0.08em] sm:tracking-[0.12em] text-gold-accent leading-snug">
+                        {{ __('hero_badge') }}
+                    </p>
 
-                <h1 class="text-3xl md:text-4xl lg:text-[42px] font-bold leading-tight tracking-tight text-on-footer text-balance">
-                    {{ $heroTitleText }}
-                </h1>
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-bold leading-[1.18] tracking-tight text-on-footer text-balance">
+                        {{ $heroTitleText }}
+                    </h1>
+                </div>
 
                 <p class="text-body-lg text-on-footer-muted max-w-prose text-pretty">
                     {{ $heroSubtitleText }}

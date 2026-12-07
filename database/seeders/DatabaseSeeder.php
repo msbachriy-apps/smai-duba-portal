@@ -35,14 +35,14 @@ class DatabaseSeeder extends Seeder
             [
                 'key' => 'identitas',
                 'title' => [
-                    'id' => 'SMA Al-Itsbatiyah Darul Ulum Banyuanyar',
-                    'en' => 'Al-Itsbatiyah Islamic Senior High School Darul Ulum Banyuanyar',
-                    'ar' => 'مدرسة الإثباتية الثانوية الإسلامية دار العلوم بانيوانيار',
+                    'id' => 'Membentuk Generasi Unggul, Berwawasan Global & Berkarakter Pesantren.',
+                    'en' => 'Shaping an Excellent Generation with Global Insight & Pesantren Character.',
+                    'ar' => 'نُعِدّ جيلاً متميزاً ذا رؤية عالمية وشخصية نابعة من قيم المعهد.',
                 ],
                 'subtitle' => [
-                    'id' => 'NPSN: 69774631 | Terakreditasi A | Pondok Pesantren Banyuanyar',
-                    'en' => 'NPSN: 69774631 | Accredited A | Darul Ulum Banyuanyar',
-                    'ar' => 'الرقم الوطني للمدرسة: 69774631 | معتمدة أ | معهد دار العلوم بانيوانيار',
+                    'id' => 'Pendidikan menengah atas berbasis integrasi kurikulum nasional dan nilai-nilai kepesantrenan di lingkungan Pondok Pesantren Banyuanyar, Pamekasan.',
+                    'en' => 'Senior high school education integrating the national curriculum with pesantren values at Pondok Pesantren Banyuanyar, Pamekasan.',
+                    'ar' => 'تعليم ثانوي يدمج المنهج الوطني مع قيم المعهد الإسلامي في رحاب معهد بانيوانيار الإسلامي في باميكاسان.',
                 ],
                 'content' => [
                     'id' => '<p>SMA Al-Itsbatiyah Darul Ulum Banyuanyar merupakan lembaga pendidikan menengah atas berbasis pesantren di Pamekasan, Madura, yang memadukan kurikulum nasional dengan nilai-nilai keislaman, sains, dan adab.</p>',
