@@ -15,17 +15,17 @@ Website resmi **SMA Al-Itsbatiyah Darul Ulum Banyuanyar** (NPSN: `69774631` — 
   - **Artikel & Berita (`/artikel`):** Kategori berita, pencarian, halaman detail artikel dengan sanitasi HTML aman dan tombol berbagi.
   - **Jejak Alumni (`/jejak-alumni`):** Grafik donat & batang sebaran alumni, direktori alumni terverifikasi (filter tahun/status + modal profil lengkap alamat & jenjang pendidikan), serta formulir *Tracer Study* publik dengan moderasi admin.
   - **Kontak & Layanan (`/kontak`):** Info SPMB, FAQ interaktif, kotak keluhan & saran, survei kepuasan layanan, serta peta lokasi.
-- **Panel Admin Terpadu (`/admin`):** Dibangun dengan Filament v5, mencakup dashboard statistik, halaman khusus **Pengaturan Website** (NPSN, akreditasi, kontak, media sosial), manajemen konten 3 bahasa, dan moderasi alumni/keluhan satu klik.
+- **Panel Admin Terpadu (`/admin`):** Dibangun dengan Laravel Blade kustom, mencakup dashboard statistik, halaman khusus **Pengaturan Website** (NPSN, akreditasi, kontak, media sosial), manajemen konten 3 bahasa, manajemen pengguna & role, serta moderasi alumni/keluhan.
 - **SEO & Keamanan Produksi:** Meta tags dinamis, `hreflang`, `canonical`, Open Graph, Twitter Card, JSON-LD (`HighSchool`/`EducationalOrganization`, `NewsArticle`, `FAQPage`), `sitemap.xml` otomatis, `robots.txt`, HTTP Security Headers, sanitasi XSS, validasi MIME upload UUID, dan rate limiting (`throttle:5,1`).
 
 ---
 
 ## Tech Stack
 
-- **Backend:** PHP 8.3+ / 8.5, Laravel 13
+- **Backend:** PHP 8.3+, Laravel 13
 - **Database:** MySQL / MariaDB (SQLite untuk automated testing)
-- **Admin Panel:** Filament v5 (`filament/filament: ^5.12`)
-- **Frontend:** Tailwind CSS v4, Vite, Alpine.js v3
+- **Admin Panel:** Custom Laravel Blade Admin (`/admin`)
+- **Frontend:** Laravel Blade, Tailwind CSS v4, Vite 8
 - **Packages:** `spatie/laravel-translatable`, `spatie/laravel-sitemap`
 
 ---
@@ -34,8 +34,8 @@ Website resmi **SMA Al-Itsbatiyah Darul Ulum Banyuanyar** (NPSN: `69774631` — 
 
 1. **Clone repository & masuk ke folder proyek:**
    ```bash
-   git clone <url-repository> smai
-   cd smai
+   git clone https://github.com/msbachriy-apps/smai-duba-portal.git
+   cd smai-duba-portal
    ```
 
 2. **Install dependensi PHP & Node.js:**
@@ -99,7 +99,6 @@ php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-php artisan icons:cache
 ```
 
 ### 3. Pengaturan Permission Folder (Linux / VPS)
