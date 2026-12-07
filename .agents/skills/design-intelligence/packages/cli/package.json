@@ -1,0 +1,65 @@
+{
+  "name": "@ryuxdsgn/design-intelligence",
+  "version": "2.25.7",
+  "description": "RYUX: design intelligence for AI agents and designers. One skill, five entry points: Analyze, Design, Build, Critique, and QA, for Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Cline, Copilot, and more.",
+  "type": "module",
+  "bin": {
+    "ryux": "dist/cli/index.js",
+    "ryux-rules": "dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "wasm",
+    "LICENSE",
+    "README.md"
+  ],
+  "license": "MIT",
+  "author": "ryux.design",
+  "homepage": "https://github.com/ryuxdsgn/design-intelligence#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ryuxdsgn/design-intelligence.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/ryuxdsgn/design-intelligence/issues"
+  },
+  "keywords": [
+    "ai",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "design",
+    "ux",
+    "design-critique",
+    "accessibility",
+    "unslop",
+    "anti-slop",
+    "indonesia"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "prepack": "npm run build && node -e \"if(!require('fs').existsSync('wasm/ryux_wasm_bg.wasm')){console.error('wasm/ is missing: run pnpm build:wasm before packing');process.exit(1)}\"",
+    "build:wasm": "wasm-pack build ../../crates/ryux-wasm --target nodejs --release --out-dir ../../packages/cli/wasm && node -e \"require('fs').rmSync('wasm/.gitignore',{force:true})\"",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc",
+    "dev": "tsc && node dist/cli/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.mjs\"",
+    "record:fixtures": "node -e \"const fs=require('fs'),d='../../fixtures/checks';for(const f of fs.existsSync(d)?fs.readdirSync(d):[])if(f!=='report.json'&&f!=='readgate.json')fs.rmSync(d+'/'+f)\" && RYUX_RECORD=1 node --test test/scan.test.mjs test/figma-audit.test.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.7.0",
+    "picocolors": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

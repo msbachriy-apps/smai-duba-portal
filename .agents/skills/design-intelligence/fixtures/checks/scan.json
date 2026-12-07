@@ -1,0 +1,4075 @@
+[
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Rp 50.000</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-CD-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "\"Rp 50.000\": write Rp1.250.000 (Rp right before the number, dots for thousands, no decimals)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Rp. 50.000</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-CD-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "\"Rp. 50.000\": write Rp1.250.000 (Rp right before the number, dots for thousands, no decimals)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Rp1,250,000</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-CD-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "\"Rp1,250,000\": write Rp1.250.000 (Rp right before the number, dots for thousands, no decimals)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Rp1.250.000,00</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-CD-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "\"Rp1.250.000,00\": write Rp1.250.000 (Rp right before the number, dots for thousands, no decimals)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Rp2500</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-CD-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "\"Rp2500\": write Rp1.250.000 (Rp right before the number, dots for thousands, no decimals)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>IDR 10000</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-CD-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "\"IDR 10000\": write Rp1.250.000 (Rp right before the number, dots for thousands, no decimals)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Rp {total}</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-CD-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "\"Rp {...\": Rupiah with a space before the value; write Rp1.250.000 (Rp right before the number, dots for thousands, no decimals)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>'Rp ' + n</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-CD-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "'Rp ': a Rupiah prefix with a space; write Rp1.250.000 (Rp right before the number, dots for thousands, no decimals)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Rp1.250.000. Rp500, Rp1,5 juta, Rp{total}</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.ts",
+     "raw": "format(n, { style: \"currency\", currency: \"IDR\" })"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-FE-12",
+    "file": "a.ts",
+    "line": 1,
+    "column": 32,
+    "message": "Intl currency style writes a space after Rp (and ,00 unless maximumFractionDigits is 0): format with id-ID grouping and prepend Rp"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Dikirim untuk Anda 10/02/2026, 2:30 PM</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-09",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 23,
+    "message": "\"10/02/2026\": in Indonesian copy write 2 Okt 2026 (other markets follow their locale)"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-CD-09",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 35,
+    "message": "\"2:30 PM\": in Indonesian copy write 14.30 in 24-hour form (other markets follow their locale)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>2 Okt 2026, 14.30 WIB</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Arrives around 6:38 PM</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "src/format.ts",
+     "raw": "`${h}:${m} PM`; const eta = '6:38 PM'"
+    },
+    {
+     "path": "src/App.tsx",
+     "raw": "<html lang=\"id\">"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-09",
+    "file": "src/format.ts",
+    "line": 1,
+    "column": 30,
+    "message": "\"6:38 PM\": in Indonesian copy write 14.30 in 24-hour form (other markets follow their locale)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "src/App.test.tsx",
+     "raw": "expect('6:38 PM')"
+    },
+    {
+     "path": "tests/a.mjs",
+     "raw": "'6:38 PM'"
+    },
+    {
+     "path": "src/App.tsx",
+     "raw": "<html lang=\"id\">"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Lorem ipsum dolor</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-AS-03",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "lorem ipsum: use realistic sample content from the brief, labeled as sample data"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>John Doe, 0812-XXXX</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-AS-03",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "\"John Doe\": a placeholder person; use realistic sample data and label it, or the real name"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-AS-03",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 19,
+    "message": "\"XXXX\": placeholder characters; use realistic sample data, labeled"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Hanya tersisa 2 kursi, buruan!</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-AS-04",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 4,
+    "message": "\"Hanya tersisa 2\": urgency copy; keep it only when the deadline or quota is real, stated as a plain fact"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-AS-04",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 27,
+    "message": "\"buruan\": urgency copy; keep it only when the deadline or quota is real, stated as a plain fact"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Kuota 40 kursi per kelas</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Dipakai 10.000+ pengguna, ★ 4,9, naik 30%</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-AS-01",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 12,
+    "message": "\"10.000+ pengguna\", \"★ 4,9\", \"naik 30%\": numbers with no source the scan can see (a count of users, a rating, a growth claim); keep a number only when the brief or real data gives it, otherwise leave it out or label it as sample"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<h2>Apa kata mereka</h2><p>Dipercaya oleh 500 klinik</p><img src=\"https://i.pravatar.cc/80\" alt=\"Rina\">"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-AS-02",
+    "file": "a.html",
+    "line": 1,
+    "column": 4,
+    "message": "\"Apa kata mereka\": a testimonial section; show only real quotes from real, consenting people, with their source, otherwise leave it out or label it as sample"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-AS-02",
+    "file": "a.html",
+    "line": 1,
+    "column": 27,
+    "message": "\"Dipercaya oleh 500 klinik\": a row of customers; name only customers the brief gives, with their own logos, otherwise leave it out"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-AS-01",
+    "file": "a.html",
+    "line": 1,
+    "column": 43,
+    "message": "\"500 klinik\": a number with no source the scan can see (a count of users, a rating, a growth claim); keep a number only when the brief or real data gives it, otherwise leave it out or label it as sample"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-AS-02",
+    "file": "a.html",
+    "line": 1,
+    "column": 75,
+    "message": "\"i.pravatar.cc\": a face from a generator stands in for a real person; use a real, consenting person's photo, or none"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Gratis untuk 3 klien, Rp49.000 per bulan, diskon 40%</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<button id=\"pay\"><svg aria-hidden=\"true\"></svg> <span id=\"payLabel\"></span></button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<button><svg aria-hidden=\"true\"></svg><span data-bind=\"payLabel\"></span></button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<button><span class=\"txt\" id=\"pay-txt\"></span> <span class=\"spin\" aria-hidden=\"true\"></span></button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<button><svg></svg><span aria-hidden=\"true\" id=\"ic\"></span></button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "an icon-only <button> with no name: add aria-label or visually hidden text"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div className=\"scrim\" onClick={close}>\n  <div className=\"sheet\" role=\"dialog\" aria-modal=\"true\">x</div></div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-03",
+    "file": "a.tsx",
+    "line": 2,
+    "column": 3,
+    "message": "a modal dialog that does not close on Esc and does not keep Tab inside it: close it on Esc and keep focus inside it while it is open (showModal() on a <dialog> does both), or use a dialog component that does"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div onClick={go}><span>Open</span></div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "a clickable <div>: use a <button> or <a> so it works from the keyboard and has a role"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<h2>A</h2><div><h4>x</h4></div><h2>B</h2><div><h4>x</h4></div><h2>B</h2><div><h4>x</h4></div><h2>B</h2>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.html",
+    "line": 1,
+    "column": 16,
+    "message": "h2 then h4: headings skip a level; use h3 (3 times in this file: fix it once where it repeats)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<h2>A</h2><h4>x</h4><h1>C</h1><h3>y</h3>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.html",
+    "line": 1,
+    "column": 11,
+    "message": "h2 then h4: headings skip a level; use h3"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.html",
+    "line": 1,
+    "column": 31,
+    "message": "h1 then h3: headings skip a level; use h2"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<meta name=\"viewport\" content=\"width=device-width, maximum-scale=1\">"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-A11Y-02",
+    "file": "a.html",
+    "line": 1,
+    "column": 52,
+    "message": "\"maximum-scale=1\": people must be able to zoom; remove it"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<input aria-label=\"Kode\" tabIndex={2} />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-A11Y-03",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 26,
+    "message": "tabindex 2: keep focus order the same as the visual order; use 0 or the DOM order"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<input aria-label=\"Kode\" tabIndex={0} /><h2 tabIndex={-1}>x</h2>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<img src=\"/a.png\">"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-A11Y-04",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "an <img> with no alt: describe meaningful images, use alt=\"\" for decorative ones"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<img alt=\"\" src={x} onLoad={() => a > b} /><img {...props} />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div onClick={go}>Buka</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "a clickable <div>: use a <button> or <a> so it works from the keyboard and has a role"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div role=\"button\" onClick={go}>Buka</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<button><CloseIcon /></button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "an icon-only <button> with no name: add aria-label or visually hidden text"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<button aria-label=\"Tutup\"><CloseIcon /></button><button><Icon /> Simpan</button><button>{label}</button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<h1>A</h1><h3>B</h3>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 11,
+    "message": "h1 then h3: headings skip a level; use h2"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<h1>A</h1><h2>B</h2><h3>C</h3><h2>D</h2>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "Login.tsx",
+     "raw": "<form>\n  <input type=\"password\" aria-label=\"Password\" />\n  <button onClick={toggle}>Show password</button>\n  <button>Sign in</button>\n</form>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "Login.tsx",
+    "line": 3,
+    "column": 3,
+    "message": "a <button> with no type inside a <form> submits the form when pressed: add type=\"button\", or type=\"submit\" if it sends the form"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<form><button>Add item</button><input type=\"submit\" value=\"Save\"></form>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.html",
+    "line": 1,
+    "column": 7,
+    "message": "a <button> with no type inside a <form> submits the form when pressed: add type=\"button\", or type=\"submit\" if it sends the form"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<form><button type=\"button\" onClick={t}>Show</button><button type={kind}>Go</button><button {...rest}>More</button><button>Save</button></form>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<form method=\"dialog\"><button>Close</button><button>OK</button></form>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div><button onClick={t}>Show</button></div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "Pay.tsx",
+     "raw": "<button disabled={busy}>\n  <span className=\"spinner\" aria-hidden=\"true\" />\n  {busy ? \"Memproses…\" : \"Bayar\"}\n</button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-IX-02",
+    "file": "Pay.tsx",
+    "line": 2,
+    "column": 3,
+    "message": "a loading indicator that only shows: nothing in this file tells a screen reader about the wait; put aria-busy on the region that is loading, or the in-progress text in a role=\"status\" element"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<div class=\"card skeleton\"></div>\n<p>Memuat data…</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-IX-02",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "a loading indicator that only shows: nothing in this file tells a screen reader about the wait; put aria-busy on the region that is loading, or the in-progress text in a role=\"status\" element"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div aria-busy={busy}><Spinner /></div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p role=\"status\">{busy ? \"Memproses…\" : \"\"}</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "import { Spinner } from \"@chakra-ui/react\";\nexport const A = () => <Spinner />;"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<img loading=\"lazy\" alt=\"\" src={s} /><p>Loading times vary by region</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "Sheet.tsx",
+     "raw": "<div className=\"sheet\" role=\"dialog\" aria-modal=\"true\">\n  <h2>Filter</h2>\n</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-03",
+    "file": "Sheet.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "a modal dialog that does not close on Esc and does not keep Tab inside it: close it on Esc and keep focus inside it while it is open (showModal() on a <dialog> does both), or use a dialog component that does"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div role=\"dialog\" aria-modal=\"true\" onKeyDown={(e) => e.key === \"Escape\" && close()}>x</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-03",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "a modal dialog that closes on Esc but lets Tab move to the page behind it: keep focus inside it while it is open (showModal() on a <dialog> does both), or use a dialog component that does"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div role=\"dialog\" aria-modal=\"true\" onKeyDown={(e) => e.key === \"Tab\" && keep(e)}>x</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-03",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "a modal dialog that keeps Tab inside but does not close on Esc: close it on Esc too (showModal() on a <dialog> does both), or use a dialog component that does"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "Keys.tsx",
+     "raw": "<li>\n  <div role=\"alertdialog\" aria-labelledby=\"c\"><p id=\"c\">Cabut key?</p><button onClick={no}>Batal</button></div>\n</li>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-03",
+    "file": "Keys.tsx",
+    "line": 2,
+    "column": 3,
+    "message": "an inline confirmation (role=\"alertdialog\") that nothing moves focus into: a screen reader announces it only when focus moves inside, and its key handlers hear keys only then; when it opens, put focus on one of its buttons (autoFocus, or .focus() from a script)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<div role=alertdialog><p>Hapus?</p><button>Batal</button></div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-03",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "an inline confirmation (role=\"alertdialog\") that nothing moves focus into: a screen reader announces it only when focus moves inside, and its key handlers hear keys only then; when it opens, put focus on one of its buttons (autoFocus, or .focus() from a script)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div role=\"alertdialog\"><button onClick={no}>Batal</button><Button autoFocus onClick={yes}>Cabut</Button></div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div role=\"alertdialog\" ref={box} tabIndex={-1}>x</div>; useEffect(() => box.current?.focus(), []);"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<div id=\"chat\" role=\"dialog\" aria-label=\"Help\"><button>Close</button></div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<dialog open>Saved</dialog>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div role=\"dialog\" aria-modal=\"true\" onKeyDown={(e) => { if (e.key === \"Escape\") close(); if (e.key === \"Tab\") keep(e); }}>x</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "import * as Dialog from \"@radix-ui/react-dialog\";\nexport const A = () => <Dialog.Content role=\"dialog\" aria-modal=\"true\">x</Dialog.Content>;"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<Sheet role=\"dialog\" aria-modal=\"true\">x</Sheet>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<dialog id=d>x</dialog><script>d.showModal()</script>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<div class=\"scrim\" hidden></div>\n<div role=\"dialog\" aria-modal=\"true\" hidden></div><div class=\"spinner\"></div>\n<script src=\"app.js\"></script>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<div class=\"scrim\" hidden></div>\n<div role=\"dialog\" aria-modal=\"true\" hidden></div><div class=\"spinner\"></div>\n<script src=\"app.js\"></script>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null,
+   "context": [
+    {
+     "path": "app.js",
+     "raw": "open();"
+    }
+   ]
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-03",
+    "file": "a.html",
+    "line": 2,
+    "column": 1,
+    "message": "a modal dialog that does not close on Esc and does not keep Tab inside it: close it on Esc and keep focus inside it while it is open (showModal() on a <dialog> does both), or use a dialog component that does"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-IX-02",
+    "file": "a.html",
+    "line": 2,
+    "column": 51,
+    "message": "a loading indicator that only shows: nothing in this file tells a screen reader about the wait; put aria-busy on the region that is loading, or the in-progress text in a role=\"status\" element"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<div class=\"scrim\" hidden></div>\n<div role=\"dialog\" aria-modal=\"true\" hidden></div><div class=\"spinner\"></div>\n<script src=\"app.js\"></script>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null,
+   "context": [
+    {
+     "path": "app.js",
+     "raw": "on('keydown', (e) => { if (e.key === 'Escape') close(); if (e.key === 'Tab') trap(e); }); el.setAttribute('aria-busy', 'true');"
+    }
+   ]
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "src/screens/Home.tsx",
+     "raw": "import { Skeleton } from \"../components\";\nexport const Home = () => <Skeleton />;"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null,
+   "context": [
+    {
+     "path": "src/components/index.ts",
+     "raw": "export * from \"./Skeleton\";"
+    },
+    {
+     "path": "src/components/Skeleton.tsx",
+     "raw": "export const Skeleton = () => <span className=\"skeleton\" aria-hidden=\"true\" />;\nexport const SkeletonList = () => <div aria-busy=\"true\"><Skeleton /></div>;"
+    }
+   ]
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-IX-02",
+    "file": "src/screens/Home.tsx",
+    "line": 2,
+    "column": 27,
+    "message": "a loading indicator that only shows: nothing in this file tells a screen reader about the wait; put aria-busy on the region that is loading, or the in-progress text in a role=\"status\" element"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "src/screens/Home.tsx",
+     "raw": "import { SkeletonList } from \"../components\";\nexport const Home = () => <SkeletonList />;"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null,
+   "context": [
+    {
+     "path": "src/components/index.ts",
+     "raw": "export * from \"./Skeleton\";"
+    },
+    {
+     "path": "src/components/Skeleton.tsx",
+     "raw": "export const Skeleton = () => <span className=\"skeleton\" aria-hidden=\"true\" />;\nexport const SkeletonList = () => <div aria-busy=\"true\"><Skeleton /></div>;"
+    }
+   ]
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.vue",
+     "raw": "<form><button @click=\"t\">Show</button><button>Go</button></form><div class=\"spinner\"></div><div role=\"dialog\">x</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.svelte",
+     "raw": "<form><button @click=\"t\">Show</button><button>Go</button></form><div class=\"spinner\"></div><div role=\"dialog\">x</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.astro",
+     "raw": "<form><button @click=\"t\">Show</button><button>Go</button></form><div class=\"spinner\"></div><div role=\"dialog\">x</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "Chat.tsx",
+     "raw": "<form>\n  <input id=\"msg\" placeholder=\"Tanya soal pengiriman…\" />\n  <button>Kirim</button>\n</form>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-FM-01",
+    "file": "Chat.tsx",
+    "line": 2,
+    "column": 3,
+    "message": "a form field with no label tied to it (a placeholder or text beside it is not one): give it a <label> with htmlFor, or put it inside the <label>; where the context already names it, such as a lone search box, an aria-label"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<textarea id=\"out\" readonly></textarea>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-FM-01",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "a form field with no label tied to it (a placeholder or text beside it is not one): give it a <label> with htmlFor, or put it inside the <label>; where the context already names it, such as a lone search box, an aria-label"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<Field label=\"Pemilik\" htmlFor=\"owner\"><input id=\"owner\" /></Field>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<label>Email <input name=\"email\" /></label>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<input type=\"file\" hidden /><input aria-hidden=\"true\" tabIndex={-1} />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "Footer.tsx",
+     "raw": "<footer>\n  <a href=\"#\">Syarat</a>\n</footer>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-IX-12",
+    "file": "Footer.tsx",
+    "line": 2,
+    "column": 3,
+    "message": "a control that goes nowhere (a link to \"#\" with no click handler, or an empty click handler): link it to a page or section that exists, give it the action it names, or remove it, or show it disabled with the reason, until that exists"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<button onClick={() => {}}>Simpan</button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-IX-12",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "a control that goes nowhere (a link to \"#\" with no click handler, or an empty click handler): link it to a page or section that exists, give it the action it names, or remove it, or show it disabled with the reason, until that exists"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "directions.html",
+     "raw": "<a class=\"btn\" href=\"#\">Jadwalkan demo</a>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<label>No. HP <input name=\"phone\" /></label>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-FM-05",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 15,
+    "message": "a phone, OTP, or amount field that opens the text keyboard: use type=\"tel\" for a phone number, and inputMode=\"numeric\" for a one-time code or an amount"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<label>No. HP <input type=\"tel\" name=\"phone\" /></label>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<label>Email <input aria-invalid={!!error} /></label>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-07",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 14,
+    "message": "a field marked aria-invalid with no aria-describedby or aria-errormessage: point it at the error text's id, so a screen reader reads the error with the field"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<label>Email <input aria-invalid={!!error} aria-describedby=\"email-error\" /></label>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "Pay.html",
+     "raw": "<section>\n  <h2>Metode bayar</h2>\n  <label><input type=\"radio\" name=\"pay\"> QRIS</label>\n  <label><input type=\"radio\" name=\"pay\"> VA</label>\n</section>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "Pay.html",
+    "line": 3,
+    "column": 10,
+    "message": "radio buttons for one question with nothing naming the question: each option is read with its own label, but not what it answers; put them in a <fieldset> with a <legend>, or a role=\"radiogroup\" or \"group\" with aria-labelledby"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<><label><input type=\"radio\" name=\"a\" />1</label><label><input type=\"radio\" name=\"a\" />2</label><label><input type=\"radio\" name=\"b\" />1</label><label><input type=\"radio\" name=\"b\" />2</label></>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 10,
+    "message": "2 groups of radio buttons, each for one question, with nothing naming the question: each option is read with its own label, but not what it answers; put them in a <fieldset> with a <legend>, or a role=\"radiogroup\" or \"group\" with aria-labelledby"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<fieldset><legend>Metode bayar</legend><label><input type=\"radio\" name=\"pay\" /> QRIS</label><label><input type=\"radio\" name=\"pay\" /> VA</label></fieldset>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<aside aria-label=\"Status demo\"><form><label><input type=\"radio\" name=\"st\" /> Normal</label><label><input type=\"radio\" name=\"st\" /> Offline</label></form></aside>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "Nav.tsx",
+     "raw": "<nav>\n  <a onClick={logout}>Keluar</a>\n</nav>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-04",
+    "file": "Nav.tsx",
+    "line": 2,
+    "column": 3,
+    "message": "a link with a click handler and no href: Tab does not reach it and Enter does not run it; use a <button> for an action, or give it the href it goes to"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<label>Email <input type=\"email\" name=\"email\" autoComplete=\"off\" /></label>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-FM-05",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 14,
+    "message": "autocomplete=\"off\" on a field for the person's own email, phone, name, or address: it stops the browser filling it; use the matching autocomplete value (email, tel, name, street-address)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<form onSubmit={invite}><label>Email <input type=\"email\" name=\"email\" autoComplete=\"off\" /></label></form>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<button className=\"outline-none\">Simpan</button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-03",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "focus outline removed on a control with no focus-visible style: show a visible focus indicator"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<button className=\"outline-none focus-visible:ring-2\">x</button><h2 tabIndex={-1} className=\"outline-none\">x</h2><div className=\"outline-none\">x</div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": "button:focus { outline: none }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-03",
+    "file": "a.css",
+    "line": 1,
+    "column": 16,
+    "message": "focus outline removed on a control with no focus-visible style: show a visible focus indicator"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".card { outline: none }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": "button { outline: none } button:focus-visible { outline: 2px solid }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { font-size: 11px }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-02",
+    "file": "a.css",
+    "line": 1,
+    "column": 6,
+    "message": "11px text: body text is 14 to 16px on mobile; below 12px is hard to read"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p className=\"text-[10px]\">x</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 15,
+    "message": "10px text: body text is 14 to 16px on mobile; below 12px is hard to read"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { font-size: 12px } .y { font-size: 0.75rem }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "Card.tsx",
+     "raw": "const s = { a: \"#ff0000\", b: \"#00ff00\", c: \"#0000ff\" };"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "Card.tsx",
+    "line": 1,
+    "column": 17,
+    "message": "3 one-off colors (#ff0000, #00ff00, #0000ff): use the color tokens, or define them by role"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "theme.ts",
+     "raw": "const s = { a: \"#ff0000\", b: \"#00ff00\", c: \"#0000ff\" };"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ":root { --a: #ff0000; --b: #00ff00; --c: #0000ff; }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Pesanan #123, #456, #789</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { animation: spin 1s }"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-08",
+    "file": "a.css",
+    "line": 1,
+    "column": 6,
+    "message": "\"animation:\" and nothing in the scanned folder handles prefers-reduced-motion: replace large movement with a fade or a cut when it is set"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { animation: spin 1s }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { animation: spin 1s }"
+    },
+    {
+     "path": "b.css",
+     "raw": "@media (prefers-reduced-motion: reduce) {}"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".hero { animation: float 3s ease-in-out infinite }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-08",
+    "file": "a.css",
+    "line": 1,
+    "column": 9,
+    "message": "\"animation: float 3s ease-in-out infinite\" repeats forever: give it a pause or stop control, stop it after a few cycles, or keep looping only for a loading indicator"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div className=\"animate-bounce\" />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-08",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 17,
+    "message": "\"animate-bounce\" repeats forever: give it a pause or stop control, stop it after a few cycles, or keep looping only for a loading indicator"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "animate={{ y: 4 }} transition={{ repeat: Infinity }}"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-A11Y-08",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 34,
+    "message": "\"repeat: Infinity\" repeats forever: give it a pause or stop control, stop it after a few cycles, or keep looping only for a loading indicator"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".spinner { animation: spin 1s linear infinite }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div className=\"skeleton animate-pulse\" />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-IX-02",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "a loading indicator that only shows: nothing in this file tells a screen reader about the wait; put aria-busy on the region that is loading, or the in-progress text in a role=\"status\" element"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".toast { animation: in 200ms ease-out }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { transition: all 0.2s }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-UI-11",
+    "file": "a.css",
+    "line": 1,
+    "column": 6,
+    "message": "a transition on all properties: name the ones that move, transform and opacity where you can"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div className=\"transition-all\" />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-UI-11",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 17,
+    "message": "transition-all animates every property: name the ones that move, transform and opacity where you can"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { transition: height 200ms, opacity 200ms }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-UI-11",
+    "file": "a.css",
+    "line": 1,
+    "column": 6,
+    "message": "a transition on height: animate transform or opacity instead, so the page is not laid out again every frame"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { transition: transform 200ms ease-out, opacity 150ms }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { transition: transform 0.8s ease }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-UI-11",
+    "file": "a.css",
+    "line": 1,
+    "column": 6,
+    "message": "a 800 ms transition: task UI reads anything near 500 ms as waiting; about 100 to 300 ms, 400 ms for a large move"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div className=\"transition-opacity duration-700\" />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-UI-11",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 36,
+    "message": "duration-700: task UI reads anything near 500 ms as waiting; about 100 to 300 ms, 400 ms for a large move"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".x { transition: opacity 200ms ease 600ms }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<div className=\"transition-opacity duration-300\" />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".bar { backdrop-filter: blur(20px) }"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-UI-35",
+    "file": "a.css",
+    "line": 1,
+    "column": 8,
+    "message": "\"backdrop-filter:\" and nothing in the scanned folder handles prefers-reduced-transparency or prefers-contrast: fall back to a solid surface when either is set, and check text contrast over the busiest background"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".bar { backdrop-filter: blur(20px) }"
+    },
+    {
+     "path": "b.css",
+     "raw": "@media (prefers-reduced-transparency: reduce) { .bar { background: #fff } }"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".bar { backdrop-filter: blur(20px) }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<textarea id=\"note\" rows=\"5\" aria-label=\"Note\"></textarea>"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-FM-05",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "a textarea, and nothing in the scanned folder makes one grow with its text: a fixed box hides what the person wrote past its edge; use field-sizing: content, with a script that sets the height from scrollHeight where it is not supported"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<textarea id=\"note\" aria-label=\"Note\"></textarea>"
+    },
+    {
+     "path": "b.css",
+     "raw": "textarea { field-sizing: content }"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<Textarea minRows={3} />"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<textarea aria-label=\"Note\"></textarea>"
+    },
+    {
+     "path": "b.js",
+     "raw": "t.style.height = t.scrollHeight + 'px'"
+    }
+   ],
+   "folder": true,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<textarea aria-label=\"Note\"></textarea>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "{/* Rp 99 */}\n// Rp 99\n<p>x</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Rp 99</p> {/* ryux-ignore RX-CD-02 */}"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "// ryux-ignore RX-CD-02\n<p>Rp 99</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "// ryux-ignore RX-AS-03\n<p>Rp 99</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-CD-02",
+    "file": "a.tsx",
+    "line": 2,
+    "column": 4,
+    "message": "\"Rp 99\": write Rp1.250.000 (Rp right before the number, dots for thousands, no decimals)"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "// ryux-ignore-file RX-CD-02\n\n\n<p>Rp 99</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<a href=\"/promo\">Selengkapnya</a>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-12",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "\"Selengkapnya\": a label that does not say where it leads or what it does; name the destination or the result (\"Lihat syarat promo\", \"Kirim laporan\")"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<Button onClick={() => go()}> Learn more </Button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-12",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "\"Learn more\": a label that does not say where it leads or what it does; name the destination or the result (\"Lihat syarat promo\", \"Kirim laporan\")"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<button>Klik di sini</button>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-12",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "\"Klik di sini\": a label that does not say where it leads or what it does; name the destination or the result (\"Lihat syarat promo\", \"Kirim laporan\")"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<a href=\"/promo\">Lihat syarat promo</a>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Selengkapnya</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.ts",
+     "raw": "const label = \"<a>Selengkapnya</a>\";"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<h1 className=\"t\">Selamat datang di Sejuk</h1>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-12",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "\"Selamat datang di\": the first two words of a heading are what a scanning eye reads; start with what the section is about"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<h2>Yuk, pesan teknisi</h2>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-12",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "\"Yuk\": the first two words of a heading are what a scanning eye reads; start with what the section is about"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<h1>Pesan teknisi AC</h1>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<h2>Ayam goreng</h2>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Selamat datang di Sejuk</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Pesanan yang sudah kamu bayar akan kami proses setelah penjual mengonfirmasi stok barang yang tersedia di gudang mereka sehingga kamu perlu menunggu sebentar.</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-21",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "\"Pesanan yang sudah kamu bayar akan ...\": a sentence of 23 words; NN/g's ceiling is 15 to 20 words, so split it into one idea per sentence"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<p>Pesanan dikirim besok. Total Rp1.250.000, tiba 14.30 WIB. Lacak paketmu di halaman Pesanan.</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>{items.map((item) => item.name + ' ' + item.price + ' ' + item.unit + ' ' + item.note + ' ' + item.tag + ' ' + item.city + ' ' + item.store + ' ' + item.seller + ' ' + item.status + ' ' + item.date + ' x')}</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<script>const steps = ['Masukkan nomor virtual account dan nominal yang ingin kamu bayarkan lalu tekan tombol bayar untuk melanjutkan transaksi ini sekarang juga'];</script>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<p>4 Des · 3 barang · Rp45.000</p><p>Bu Sri — kasbon sejak 2 Des</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-21",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "3 joins by a middle dot or a long dash (\"4 Des · 3 barang\"): the mark of generated copy; use a comma, a label with its value, a new line, or words"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Tiba Senin – Rabu</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-21",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "1 join by a middle dot or a long dash (\"Tiba Senin – Rabu\"): the mark of generated copy; use a comma, a label with its value, a new line, or words"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<p>Kirim&nbsp;&middot;&nbsp;Gratis</p><p>Lunas &mdash; terima kasih</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-21",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "2 joins by a middle dot or a long dash (\"Kirim · Gratis\"): the mark of generated copy; use a comma, a label with its value, a new line, or words"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<p>Buka 08.00–21.00, Senin–Sabtu. Saldo -Rp5.000. Tunai, QRIS, dan kasbon.</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<script>const sep = ' · '; const t = a + ' — ' + b;</script><p>Stok aman</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<p>Dana akan kembali ke saldo Anda dalam <b>tiga sampai lima hari kerja</b> setelah permintaan pengembalian disetujui oleh tim kami dan bank penerbit kartu Anda.</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-21",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "\"Dana akan kembali ke saldo Anda ...\": a sentence of 24 words; NN/g's ceiling is 15 to 20 words, so split it into one idea per sentence"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "const A = ({ n }) => <p>Dana akan kembali ke saldo Anda dalam {n} hari kerja setelah permintaan pengembalian disetujui oleh tim kami dan bank penerbit kartu Anda.</p>;"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-21",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 22,
+    "message": "\"Dana akan kembali ke saldo Anda ...\": a sentence of 22 words; NN/g's ceiling is 15 to 20 words, so split it into one idea per sentence"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<a href=\"/promo\"><span>Klik di sini</span></a>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-12",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "\"Klik di sini\": a label that does not say where it leads or what it does; name the destination or the result (\"Lihat syarat promo\", \"Kirim laporan\")"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "const B = () => <Link href=\"/promo\"><span>Baca selengkapnya</span></Link>;"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-12",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 17,
+    "message": "\"Baca selengkapnya\": a label that does not say where it leads or what it does; name the destination or the result (\"Lihat syarat promo\", \"Kirim laporan\")"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<p>Layanan <strong>terbaik</strong> untuk AC Anda.</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-19",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "\"terbaik\": a superlative needs a source from the brief; otherwise write the fact that would earn it"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<div><button type=\"button\">Langkah 1 bayar</button>\n<button type=\"button\">Langkah 2 bayar</button>\n<button type=\"button\">Langkah 3 bayar</button>\n<button type=\"button\">Langkah 4 bayar</button>\n<button type=\"button\">Langkah 5 bayar</button>\n<button type=\"button\">Langkah 6 bayar</button>\n<button type=\"button\">Langkah 7 bayar</button>\n<button type=\"button\">Langkah 8 bayar</button>\n<button type=\"button\">Langkah 9 bayar</button>\n<button type=\"button\">Langkah 10 bayar</button>\n<button type=\"button\">Langkah 11 bayar</button>\n<button type=\"button\">Langkah 12 bayar</button></div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "const C = () => <li><span>What went wrong</span> It asked nothing, so the fact sheet never came; it kept the example data, wallet balance and dollars.</li>;"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<div><span>1</span><span>Progres terlihat</span><span>2</span><span>Progres terlihat</span><span>3</span><span>Progres terlihat</span><span>4</span><span>Progres terlihat</span><span>5</span><span>Progres terlihat</span><span>6</span><span>Progres terlihat</span><span>7</span><span>Progres terlihat</span><span>8</span><span>Progres terlihat</span><span>9</span><span>Progres terlihat</span><span>10</span><span>Progres terlihat</span><span>11</span><span>Progres terlihat</span><span>12</span><span>Progres terlihat</span></div>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "const D = () => { const [owner, setOwner] = useState(\"\"); const x = a > b && c < d ? one(two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty, more) : 0; return <p>Hai</p>; };"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Fitur ini memungkinkan Anda membayar dengan QRIS.</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-18",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "\"memungkinkan Anda\": filler that adds words, not meaning; say what the user can do (\"Bayar dengan QRIS\", not \"memungkinkan Anda membayar dengan QRIS\")"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<span>We understand that waiting is hard</span>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-18",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "\"We understand that\": filler that adds words, not meaning; say what the user can do (\"Bayar dengan QRIS\", not \"memungkinkan Anda membayar dengan QRIS\")"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Bayar dengan QRIS.</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.ts",
+     "raw": "const t = \"memungkinkan Anda\";"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Teknisi AC terbaik di Jakarta</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-19",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "\"terbaik\": a superlative needs a source from the brief; otherwise write the fact that would earn it"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.html",
+     "raw": "<h2>The fastest way to pay</h2>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-19",
+    "file": "a.html",
+    "line": 1,
+    "column": 1,
+    "message": "\"fastest\": a superlative needs a source from the brief; otherwise write the fact that would earn it"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<span>#1 di Indonesia</span>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-CD-19",
+    "file": "a.tsx",
+    "line": 1,
+    "column": 1,
+    "message": "\"#1\": a superlative needs a source from the brief; otherwise write the fact that would earn it"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Teknisi datang dalam 2 jam</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<p>Langkah 1 dari 3</p>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "art/empty.svg",
+     "raw": "<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0h4\"/></svg>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "fail",
+    "rule": "RX-UI-19",
+    "file": "art/empty.svg",
+    "line": 1,
+    "column": 1,
+    "message": "<svg> with no viewBox: add one (viewBox=\"0 0 w h\") so the art scales with its container"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "art/empty.svg",
+     "raw": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:inkscape=\"x\" width=\"240\" height=\"180\" viewBox=\"0 0 240 180\"><g inkscape:label=\"a\" inkscape:groupmode=\"layer\"><image href=\"data:image/png;base64,AA\"/><text>Kosong</text></g></svg>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-UI-19",
+    "file": "art/empty.svg",
+    "line": 1,
+    "column": 1,
+    "message": "fixed width=\"240\" height=\"180\" on the root: leave the size to CSS so the art fits its container"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-UI-19",
+    "file": "art/empty.svg",
+    "line": 1,
+    "column": 110,
+    "message": "editor metadata: export without it"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-UI-19",
+    "file": "art/empty.svg",
+    "line": 1,
+    "column": 156,
+    "message": "an embedded raster inside the SVG: draw it as vector, or ship the raster on its own at 2x"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-UI-19",
+    "file": "art/empty.svg",
+    "line": 1,
+    "column": 196,
+    "message": "<text> inside the art: keep words in the HTML so they can be translated, read, and zoomed"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "art/empty.svg",
+     "raw": "<?xml version=\"1.0\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100%\" viewBox=\"0 0 240 180\"><g id=\"box\"><path d=\"M0 0h4\"/></g></svg>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.svg",
+     "raw": "<svg viewBox=\"0 0 8 8\" stroke-width=\"3\"><!-- drawn for Inkscape users --><path d=\"M0 0h4\"/></svg>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": ".a { color: #9e3b22; background: #fff; border-radius: 8px; transition: opacity 240ms ease; font-family: 'Fraunces', serif; }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.css",
+     "raw": "#add { color: #3A1A10 }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "a.tsx",
+     "raw": "<a href=\"#add\">x</a><div className=\"bg-[#9E3B22]\" />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "b.css",
+     "raw": ".b { color: #123456; border-radius: 12px; transition: transform 300ms, opacity 240ms 100ms; font-family: Inter, sans-serif; }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "b.css",
+    "line": 1,
+    "column": 13,
+    "message": "#123456 is not a direction colour in DESIGN.md: use the token, or add it to DESIGN.md's direction (colour) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "b.css",
+    "line": 1,
+    "column": 37,
+    "message": "radius 12px is not in DESIGN.md's shape.radius (8, 16): use the token, or add it to DESIGN.md's direction (shape.radius) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "b.css",
+    "line": 1,
+    "column": 55,
+    "message": "duration 300ms is not in DESIGN.md's motion durations (240): use the token, or add it to DESIGN.md's direction (motion.durations) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "b.css",
+    "line": 1,
+    "column": 106,
+    "message": "font \"Inter\" is not in DESIGN.md's type families (Fraunces, Plus Jakarta Sans): use the token, or add it to DESIGN.md's direction (type) if the direction changed on purpose"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "c.tsx",
+     "raw": "<div style={{ color: \"#00ff00\", fontFamily: \"Roboto\" }} />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "c.tsx",
+    "line": 1,
+    "column": 23,
+    "message": "#00ff00 is not a direction colour in DESIGN.md: use the token, or add it to DESIGN.md's direction (colour) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "c.tsx",
+    "line": 1,
+    "column": 46,
+    "message": "font \"Roboto\" is not in DESIGN.md's type families (Fraunces, Plus Jakarta Sans): use the token, or add it to DESIGN.md's direction (type) if the direction changed on purpose"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "b.css",
+     "raw": ".b { color: #123456 }"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": null
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "x.css",
+     "raw": ".a{border-radius:12.5 %;border-top-left-radius:6px 4px}"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.css",
+    "line": 1,
+    "column": 48,
+    "message": "radius 6, 4px is not in DESIGN.md's shape.radius (8, 16): use the token, or add it to DESIGN.md's direction (shape.radius) if the direction changed on purpose"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "x.css",
+     "raw": ".b{transition:opacity .3s ease 100ms, transform 1.5s;animation-duration:250ms,0.4s}\r\n.c{transition-delay:300ms}"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-UI-11",
+    "file": "x.css",
+    "line": 1,
+    "column": 4,
+    "message": "a 1500 ms transition: task UI reads anything near 500 ms as waiting; about 100 to 300 ms, 400 ms for a large move"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.css",
+    "line": 1,
+    "column": 15,
+    "message": "duration 300, 1500ms is not in DESIGN.md's motion durations (240): use the token, or add it to DESIGN.md's direction (motion.durations) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.css",
+    "line": 1,
+    "column": 73,
+    "message": "duration 250, 400ms is not in DESIGN.md's motion durations (240): use the token, or add it to DESIGN.md's direction (motion.durations) if the direction changed on purpose"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "x.css",
+     "raw": ".d{color:#ABCDEF80;background:linear-gradient(#123,#fff)} #idx{color:#000}"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.css",
+    "line": 1,
+    "column": 10,
+    "message": "#ABCDEF80 is not a direction colour in DESIGN.md: use the token, or add it to DESIGN.md's direction (colour) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.css",
+    "line": 1,
+    "column": 10,
+    "message": "4 one-off colors (#abcdef80, #123, #fff, ...): use the color tokens, or define them by role"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.css",
+    "line": 1,
+    "column": 47,
+    "message": "#123 is not a direction colour in DESIGN.md: use the token, or add it to DESIGN.md's direction (colour) if the direction changed on purpose"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "x.css",
+     "raw": ".e{font-family:\"Söhne\",serif} .f{font-family:var(--x)} .g{font-family:$body}"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.css",
+    "line": 1,
+    "column": 16,
+    "message": "font \"Söhne\" is not in DESIGN.md's type families (Fraunces, Plus Jakarta Sans): use the token, or add it to DESIGN.md's direction (type) if the direction changed on purpose"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "x.tsx",
+     "raw": "<p style={{ color: \"#12abef\" }}>Rp😀</p><a href=\"#abc\">x</a><i to=\"#def\"/>"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.tsx",
+    "line": 1,
+    "column": 21,
+    "message": "#12abef is not a direction colour in DESIGN.md: use the token, or add it to DESIGN.md's direction (colour) if the direction changed on purpose"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "x.tsx",
+     "raw": "const c = [\"#123\", \"#ffffff\",'#9E3B22', `#aaa`]; const s = { fontFamily: \"Roboto, sans-serif\", borderRadius: 7 };"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.tsx",
+    "line": 1,
+    "column": 13,
+    "message": "#123 is not a direction colour in DESIGN.md: use the token, or add it to DESIGN.md's direction (colour) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.tsx",
+    "line": 1,
+    "column": 13,
+    "message": "4 one-off colors (#123, #ffffff, #9e3b22, ...): use the color tokens, or define them by role"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.tsx",
+    "line": 1,
+    "column": 42,
+    "message": "#aaa is not a direction colour in DESIGN.md: use the token, or add it to DESIGN.md's direction (colour) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.tsx",
+    "line": 1,
+    "column": 75,
+    "message": "font \"Roboto\" is not in DESIGN.md's type families (Fraunces, Plus Jakarta Sans): use the token, or add it to DESIGN.md's direction (type) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.tsx",
+    "line": 1,
+    "column": 110,
+    "message": "radius 7px is not in DESIGN.md's shape.radius (8, 16): use the token, or add it to DESIGN.md's direction (shape.radius) if the direction changed on purpose"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "x.tsx",
+     "raw": "<div className=\"bg-[#9E3B22] text-[#123456]\" data-x=\"(#abc)\" />"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.tsx",
+    "line": 1,
+    "column": 21,
+    "message": "3 one-off colors (#9e3b22, #123456, #abc): use the color tokens, or define them by role"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.tsx",
+    "line": 1,
+    "column": 36,
+    "message": "#123456 is not a direction colour in DESIGN.md: use the token, or add it to DESIGN.md's direction (colour) if the direction changed on purpose"
+   },
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.tsx",
+    "line": 1,
+    "column": 55,
+    "message": "#abc is not a direction colour in DESIGN.md: use the token, or add it to DESIGN.md's direction (colour) if the direction changed on purpose"
+   }
+  ]
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "x.css",
+     "raw": ".a{border-radius:12.5 %}"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": []
+ },
+ {
+  "input": {
+   "sources": [
+    {
+     "path": "x.css",
+     "raw": ".a{border-radius:12.5px}"
+    }
+   ],
+   "folder": false,
+   "skip": [],
+   "design": {
+    "colours": [
+     "#9e3b22",
+     "#3a1a10",
+     "#ff44cc"
+    ],
+    "fonts": [
+     "Fraunces",
+     "Plus Jakarta Sans"
+    ],
+    "radius": [
+     8,
+     16
+    ],
+    "durations": [
+     240
+    ],
+    "unread": []
+   }
+  },
+  "output": [
+   {
+    "level": "warn",
+    "rule": "RX-DS-03",
+    "file": "x.css",
+    "line": 1,
+    "column": 18,
+    "message": "radius 12.5px is not in DESIGN.md's shape.radius (8, 16): use the token, or add it to DESIGN.md's direction (shape.radius) if the direction changed on purpose"
+   }
+  ]
+ }
+]
