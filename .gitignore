@@ -32,3 +32,6 @@ Thumbs.db
 /docs/
 /docs/design-references/
 /.agents/
+/AGENTS.md
+/CLAUDE.md
+/boost.json
