@@ -4,8 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @php
+        $adminMeta = \Illuminate\Support\Facades\Cache::remember('public.profile.identitas', 3600, function () {
+            return \App\Models\SchoolProfile::where('key', 'identitas')->first()?->meta ?? [];
+        });
+        $adminMeta = is_array($adminMeta) ? $adminMeta : [];
+        $adminLogoUrl = !empty($adminMeta['logo_path']) ? asset('storage/' . $adminMeta['logo_path']) : asset('images/logo-smai.png');
+    @endphp
     <title>@yield('title', 'Dashboard') | SIMS SMA Al-Itsbatiyah DUBA</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-smai.png') }}">
+    <link rel="icon" type="image/png" href="{{ $adminLogoUrl }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -46,7 +53,7 @@
         {{-- Brand Header --}}
         <div class="h-14 px-4 flex items-center justify-between border-b border-white/10 shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 min-w-0">
-                <img src="{{ asset('images/logo-smai.png') }}" alt="Logo" class="w-8 h-8 object-contain shrink-0">
+                <img src="{{ $adminLogoUrl }}" alt="Logo" class="w-8 h-8 object-contain shrink-0">
                 <div class="min-w-0">
                     <p class="text-[13px] font-bold text-white tracking-tight truncate leading-tight">SIMS Al-Itsbatiyah</p>
                     <p class="text-[11px] text-[#C9A227] truncate leading-tight">Darul Ulum Banyuanyar</p>

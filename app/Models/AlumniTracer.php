@@ -40,6 +40,8 @@ class AlumniTracer extends Model
         'address',
         'current_status',
         'education_level',
+        'education_institution',
+        'education_major',
         'institution_name',
         'major_or_role',
         'testimonial',

@@ -22,15 +22,17 @@ class ArticleController extends Controller
             ->get();
 
         $totalPublished = Cache::remember('public.articles.total_published', 3600, fn () => Article::published()->count());
-        $featuredArticle = null;
+        $featuredArticles = collect();
         if ($selectedCategory === '' && $search === '') {
-            $featuredArticle = Article::published()
+            $featuredArticles = Article::published()
                 ->with('category')
                 ->orderByDesc('is_featured')
                 ->latest('published_at')
                 ->latest('id')
-                ->first();
+                ->take(6)
+                ->get();
         }
+        $featuredArticle = $featuredArticles->first();
 
         $articlesQuery = Article::published()
             ->with('category')
@@ -66,6 +68,7 @@ class ArticleController extends Controller
         return view('pages.articles.index', compact(
             'categories',
             'featuredArticle',
+            'featuredArticles',
             'articles',
             'popularArticles',
             'selectedCategory',
@@ -88,21 +91,12 @@ class ArticleController extends Controller
             ->where('id', '!=', $article->id)
             ->orderByRaw('CASE WHEN article_category_id = ? THEN 0 ELSE 1 END', [$article->article_category_id])
             ->latest('published_at')
-            ->take(3)
-            ->get();
-
-        $popularArticles = Article::published()
-            ->with('category')
-            ->where('id', '!=', $article->id)
-            ->orderByDesc('views')
-            ->latest('published_at')
             ->take(4)
             ->get();
 
         return view('pages.articles.show', compact(
             'article',
-            'relatedArticles',
-            'popularArticles'
+            'relatedArticles'
         ));
     }
 }

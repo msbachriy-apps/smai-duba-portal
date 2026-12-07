@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
                 ],
                 'meta' => [
                     'npsn' => '69774631',
-                    'akreditasi' => 'A',
+                    'akreditasi' => 'B',
                     'alamat' => 'Jl. Raya Banyuanyar, Palengaan, Pamekasan, Jawa Timur 69362',
                     'telepon' => '(0324) 321-xxx',
                     'email' => 'info@smai-banyuanyar.sch.id',

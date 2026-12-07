@@ -29,7 +29,7 @@ class HomeController extends Controller
         $principal = Staff::where('category', 'pimpinan')->orderBy('order')->first();
         $featuredPrograms = Program::featured()->orderBy('order')->take(3)->get();
         $achievements = Achievement::featured()->latest('year')->take(3)->get();
-        $articles = Cache::remember('public.home.articles', 3600, fn () => Article::published()->with('category')->latest('published_at')->take(3)->get());
+        $articles = Cache::remember('public.home.articles', 3600, fn () => Article::published()->with('category')->latest('published_at')->take(5)->get());
         $featuredAlumniList = Cache::remember('public.home.alumni', 3600, fn () => AlumniTracer::approved()->featured()->latest('graduation_year')->take(6)->get());
 
         return view('pages.home', compact(

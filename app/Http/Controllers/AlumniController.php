@@ -63,7 +63,7 @@ class AlumniController extends Controller
             ->orderByDesc('is_featured')
             ->orderByDesc('graduation_year')
             ->orderByDesc('id')
-            ->paginate(9)
+            ->paginate(10)
             ->withQueryString();
 
         return view('pages.alumni', compact(
@@ -106,6 +106,8 @@ class AlumniController extends Controller
             'address' => $validated['address'] ?? null,
             'current_status' => $validated['current_status'],
             'education_level' => $validated['education_level'] ?? null,
+            'education_institution' => $validated['education_institution'] ?? null,
+            'education_major' => $validated['education_major'] ?? null,
             'institution_name' => $validated['institution_name'] ?? null,
             'major_or_role' => $validated['major_or_role'] ?? null,
             'testimonial' => $testimonialPayload,

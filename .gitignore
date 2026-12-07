@@ -22,6 +22,8 @@
 /public/js/filament
 /public/storage/*
 !/public/storage/seeders/
+!/public/storage/articles/
+!/public/storage/achievements/
 /storage/*.key
 /storage/pail
 #/vendor

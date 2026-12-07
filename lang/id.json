@@ -379,5 +379,8 @@
     "ach_rank_national_finalist": "Finalis Nasional",
     "ach_rank_gold": "Medali Emas",
     "ach_rank_silver": "Medali Perak",
-    "ach_rank_bronze": "Medali Perunggu"
+    "ach_rank_bronze": "Medali Perunggu",
+    "ach_hof_badge": "HALL OF FAME",
+    "ach_hof_title": "Sorotan Prestasi Terbaik",
+    "ach_view_detail": "Lihat detail prestasi"
 }

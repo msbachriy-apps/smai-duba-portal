@@ -2,6 +2,16 @@
 
 @php
     $currentLocale = app()->getLocale();
+    $identitasMeta = is_array($identitas?->meta) ? $identitas->meta : [];
+    $contactAddress = ($currentLocale === 'id' && !empty($identitasMeta['address']))
+        ? $identitasMeta['address']
+        : ($identitasMeta['alamat'] ?? __('footer_address'));
+    $contactEmail = $identitasMeta['email'] ?? 'smaitsbatiyahduba@gmail.com';
+    $contactWhatsapp = $identitasMeta['whatsapp'] ?? '0878-6192-0666';
+    $contactWhatsappUrl = $identitasMeta['whatsapp_url'] ?? 'https://wa.me/6287861920666';
+    $contactHours = ($currentLocale === 'id' && !empty($identitasMeta['hours'])) ? $identitasMeta['hours'] : __('spmb_schedule_value');
+    $contactMapsUrl = $identitasMeta['maps_url'] ?? 'https://maps.google.com/?q=Pondok+Pesantren+Darul+Ulum+Banyuanyar+Pamekasan';
+    $contactMapsEmbed = $identitasMeta['maps_embed'] ?? 'https://www.google.com/maps?q=Pondok+Pesantren+Darul+Ulum+Banyuanyar+Pamekasan&output=embed';
 
     $faqCategoryLabels = [
         'ppdb' => __('faq_cat_pendaftaran'),
@@ -148,11 +158,11 @@
                     </div>
 
                     <div class="flex flex-col gap-3 pt-2">
-                        <a href="https://wa.me/6287861920666" target="_blank" rel="noopener noreferrer"
+                        <a href="{{ $contactWhatsappUrl }}" target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-gold-accent px-5 py-3 text-label-lg text-on-surface transition-opacity hover:opacity-90">
                             <span>{{ __('spmb_btn_whatsapp') }} &#8599;</span>
                         </a>
-                        <a href="mailto:smaitsbatiyahduba@gmail.com"
+                        <a href="mailto:{{ $contactEmail }}"
                            class="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-on-terracotta px-5 py-3 text-label-lg text-on-terracotta transition-colors hover:bg-on-surface/10">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
                             <span>{{ __('spmb_btn_email') }}</span>
@@ -534,7 +544,7 @@
                         <div>
                             <h3 class="text-sm font-bold text-on-surface">{{ __('contact_label_address') }}</h3>
                             <p class="mt-1 text-sm leading-relaxed text-on-surface-muted">
-                                Dsn. Ponpes Banyuanyar, Desa Potoan Daja, Kec. Palengaan, Kab. Pamekasan, Jawa Timur 69362
+                                {{ $contactAddress }}
                             </p>
                         </div>
                     </div>
@@ -547,8 +557,8 @@
                         </span>
                         <div>
                             <h3 class="text-sm font-bold text-on-surface">{{ __('contact_label_email') }}</h3>
-                            <a href="mailto:smaitsbatiyahduba@gmail.com" class="mt-1 inline-block text-sm font-semibold text-primary hover:underline">
-                                smaitsbatiyahduba@gmail.com
+                            <a href="mailto:{{ $contactEmail }}" class="mt-1 inline-block text-sm font-semibold text-primary hover:underline">
+                                {{ $contactEmail }}
                             </a>
                         </div>
                     </div>
@@ -561,8 +571,8 @@
                         </span>
                         <div>
                             <h3 class="text-sm font-bold text-on-surface">{{ __('contact_label_social') }}</h3>
-                            <a href="https://wa.me/6287861920666" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-sm font-semibold text-primary hover:underline tabular-nums">
-                                0878-6192-0666
+                            <a href="{{ $contactWhatsappUrl }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-sm font-semibold text-primary hover:underline tabular-nums">
+                                {{ $contactWhatsapp }}
                             </a>
                         </div>
                     </div>
@@ -575,7 +585,7 @@
                         </span>
                         <div>
                             <h3 class="text-sm font-bold text-on-surface">{{ __('contact_label_hours') }}</h3>
-                            <p class="mt-1 text-sm text-on-surface-muted">{{ __('spmb_schedule_value') }}</p>
+                            <p class="mt-1 text-sm text-on-surface-muted">{{ $contactHours }}</p>
                         </div>
                     </div>
                 </div>
@@ -585,7 +595,7 @@
                     <div class="relative min-h-[280px] flex-1">
                         <iframe
                             title="{{ __('contact_map_title') }}"
-                            src="https://www.google.com/maps?q=Pondok+Pesantren+Darul+Ulum+Banyuanyar+Pamekasan&output=embed"
+                            src="{{ $contactMapsEmbed }}"
                             width="100%"
                             height="100%"
                             style="border:0; min-height: 340px;"
@@ -597,10 +607,10 @@
                     </div>
                     <div class="flex flex-col items-start justify-between gap-3 border-t border-slate-100 bg-white p-4 sm:flex-row sm:items-center sm:px-6">
                         <span class="text-xs font-semibold text-on-surface-muted">
-                            Pondok Pesantren Darul Ulum Banyuanyar, Palengaan, Pamekasan
+                            {{ $contactAddress }}
                         </span>
                         <a
-                            href="https://maps.google.com/?q=Pondok+Pesantren+Darul+Ulum+Banyuanyar+Pamekasan"
+                            href="{{ $contactMapsUrl }}"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"

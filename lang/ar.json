@@ -379,5 +379,8 @@
     "ach_rank_national_finalist": "المتأهل للنهائي الوطني",
     "ach_rank_gold": "الميدالية الذهبية",
     "ach_rank_silver": "الميدالية الفضية",
-    "ach_rank_bronze": "الميدالية البرونزية"
+    "ach_rank_bronze": "الميدالية البرونزية",
+    "ach_hof_badge": "لوحة الشرف",
+    "ach_hof_title": "أبرز الإنجازات المتميزة",
+    "ach_view_detail": "عرض تفاصيل الإنجاز"
 }

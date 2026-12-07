@@ -5,7 +5,17 @@
     });
     $siteMeta = is_array($siteMeta) ? $siteMeta : [];
 
-    $accreditationLabel = ($currentLocale === 'id' && !empty($siteMeta['akreditasi'])) ? $siteMeta['akreditasi'] : __('footer_accreditation');
+    $rawFooterAccreditation = !empty($siteMeta['akreditasi']) ? trim((string) $siteMeta['akreditasi']) : '';
+    if ($currentLocale === 'id' && $rawFooterAccreditation !== '') {
+        $accreditationLabel = (str_contains(strtolower($rawFooterAccreditation), 'akreditasi') || str_contains(strtolower($rawFooterAccreditation), 'terakreditasi'))
+            ? $rawFooterAccreditation
+            : 'Terakreditasi ' . $rawFooterAccreditation;
+    } elseif ($rawFooterAccreditation !== '' && strlen($rawFooterAccreditation) <= 3) {
+        $accreditationPrefix = $currentLocale === 'en' ? 'Accredited' : ($currentLocale === 'ar' ? 'اعتماد' : 'Terakreditasi');
+        $accreditationLabel = $accreditationPrefix . ' ' . $rawFooterAccreditation;
+    } else {
+        $accreditationLabel = __('footer_accreditation');
+    }
     $npsnLabel = 'NPSN: ' . ($siteMeta['npsn'] ?? '69774631') . ' - ' . $accreditationLabel;
     $siteLogoUrl = !empty($siteMeta['logo_path']) ? asset('storage/' . $siteMeta['logo_path']) : asset('images/logo-smai.png');
     $siteSchoolName = ($currentLocale === 'id' && !empty($siteMeta['school_name'])) ? $siteMeta['school_name'] : __('school_name');

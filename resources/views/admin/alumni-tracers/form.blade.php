@@ -25,8 +25,11 @@
             <div>
                 <label class="block text-xs font-semibold mb-1.5">Status Saat Ini <span class="text-red-600">*</span></label>
                 <select name="current_status" required class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-3.5 py-2 text-sm focus:border-primary focus:bg-surface focus:outline-none">
-                    @foreach (['kuliah' => 'Kuliah / Mahasiswa', 'bekerja' => 'Bekerja / Profesional', 'wirausaha' => 'Wirausaha', 'pesantren' => 'Mengabdi / Pesantren', 'lainnya' => 'Lainnya'] as $k => $v)
-                        <option value="{{ $k }}" @selected(old('current_status', $alumnus->current_status) === $k)>{{ $v }}</option>
+                    @foreach (['kuliah' => 'Kuliah / Mahasiswa', 'kerja' => 'Bekerja / Profesional', 'wirausaha' => 'Wirausaha', 'pesantren' => 'Mengabdi / Pesantren', 'lainnya' => 'Lainnya'] as $k => $v)
+                        @php
+                            $currentStatusVal = $alumnus->current_status === 'bekerja' ? 'kerja' : $alumnus->current_status;
+                        @endphp
+                        <option value="{{ $k }}" @selected(old('current_status', $currentStatusVal) === $k)>{{ $v }}</option>
                     @endforeach
                 </select>
             </div>
@@ -42,11 +45,21 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold mb-1.5">Jenjang Pendidikan</label>
-                <input name="education_level" type="text" value="{{ old('education_level', $alumnus->education_level) }}" placeholder="S1 / S2 / D3 / Ma'had Aly"
+                <input name="education_level" type="text" value="{{ old('education_level', $alumnus->education_level) }}" placeholder="S1 / S2 / S3 / Ma'had Aly"
                        class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-3.5 py-2 text-sm focus:border-primary focus:bg-surface focus:outline-none">
             </div>
             <div>
-                <label class="block text-xs font-semibold mb-1.5">Nama Kampus / Instansi / Usaha</label>
+                <label class="block text-xs font-semibold mb-1.5">Kampus / Lembaga (Pendidikan)</label>
+                <input name="education_institution" type="text" value="{{ old('education_institution', $alumnus->education_institution) }}" placeholder="Contoh: UIN Sunan Ampel / UGM"
+                       class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-3.5 py-2 text-sm focus:border-primary focus:bg-surface focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1.5">Jurusan / Prodi (Pendidikan)</label>
+                <input name="education_major" type="text" value="{{ old('education_major', $alumnus->education_major) }}" placeholder="Contoh: Ilmu Filsafat"
+                       class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-3.5 py-2 text-sm focus:border-primary focus:bg-surface focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1.5">Nama Instansi / Usaha / Kampus Utama</label>
                 <input name="institution_name" type="text" value="{{ old('institution_name', $alumnus->institution_name) }}"
                        class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-3.5 py-2 text-sm focus:border-primary focus:bg-surface focus:outline-none">
             </div>

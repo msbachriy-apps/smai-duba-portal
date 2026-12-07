@@ -129,54 +129,174 @@
     </section>
 
     <div x-data="{ selected: null }">
-    {{-- 3. Featured Highlight: Hall of Fame / Sorotan Prestasi Terbaik (on #FAFAF8) --}}
+    {{-- 3. Featured Highlight: Hall of Fame / Sorotan Prestasi Terbaik (3-Card Podium Auto-Slider) --}}
     @if ($hallOfFame->isNotEmpty())
-        <section id="prestasi-unggulan" class="bg-surface-alabaster py-section-md lg:py-section-lg border-y border-border-subtle">
-            <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
-                <div class="flex flex-col gap-2 mb-10 text-start">
-                    <div class="inline-flex items-center gap-2">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <rect x="5" y="5" width="14" height="14" stroke="#C9A227" stroke-width="1.6"></rect>
-                            <rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)" stroke="#1B5E20" stroke-width="1.4"></rect>
-                        </svg>
-                        <span class="text-label-md text-terracotta uppercase tracking-widest">HALL OF FAME</span>
+        @php
+            $hofSlides = $hallOfFame->values()->map(fn ($item) => [
+                'title' => $item->title,
+                'student' => $item->student_name . ' (' . $item->student_class . ')',
+                'rank' => $item->localized_rank,
+                'level' => __('level_' . $item->level),
+                'category' => __('cat_' . $item->category),
+                'badge' => $item->localized_rank . ' ' . __('ach_level_word') . ' ' . __('level_' . $item->level),
+                'year' => $item->year,
+                'description' => $item->description,
+                'image_url' => $item->image_url,
+            ]);
+        @endphp
+        <section id="prestasi-unggulan"
+                 x-data="{
+                     active: 0,
+                     items: @js($hofSlides),
+                     timer: null,
+                     get prevItem() {
+                         if (this.items.length < 2) return null;
+                         return this.items[(this.active - 1 + this.items.length) % this.items.length];
+                     },
+                     get currentItem() {
+                         return this.items[this.active] || null;
+                     },
+                     get nextItem() {
+                         if (this.items.length < 3) return null;
+                         return this.items[(this.active + 1) % this.items.length];
+                     },
+                     start() {
+                         if (this.items.length <= 1) return;
+                         this.stop();
+                         this.timer = setInterval(() => {
+                             this.active = (this.active + 1) % this.items.length;
+                         }, 4500);
+                     },
+                     stop() {
+                         if (this.timer) {
+                             clearInterval(this.timer);
+                             this.timer = null;
+                         }
+                     },
+                     prev() {
+                         this.active = (this.active - 1 + this.items.length) % this.items.length;
+                     },
+                     next() {
+                         this.active = (this.active + 1) % this.items.length;
+                     }
+                 }"
+                 x-init="start()"
+                 @mouseenter="stop()"
+                 @mouseleave="start()"
+                 class="bg-surface-alabaster py-section-md lg:py-section-lg border-y border-border-subtle">
+            <div class="max-w-7xl mx-auto px-4 sm:px-gutter-lg lg:px-gutter-xl">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 text-start">
+                    <div class="flex flex-col gap-1.5">
+                        <div class="inline-flex items-center gap-2">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <rect x="5" y="5" width="14" height="14" stroke="#C9A227" stroke-width="1.6"></rect>
+                                <rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)" stroke="#1B5E20" stroke-width="1.4"></rect>
+                            </svg>
+                            <span class="text-label-md text-terracotta uppercase tracking-widest">{{ __('ach_hof_badge') }}</span>
+                        </div>
+                        <h2 class="text-headline-lg-mobile md:text-headline-lg text-on-surface">{{ __('ach_hof_title') }}</h2>
                     </div>
-                    <h2 class="text-headline-lg-mobile md:text-headline-lg text-on-surface">Sorotan Prestasi Terbaik</h2>
+
+                    <div x-show="items.length > 1" x-cloak class="flex items-center gap-2 self-start sm:self-auto">
+                        <button type="button"
+                                @click="prev()"
+                                aria-label="Prestasi sebelumnya"
+                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-surface text-on-surface-muted transition hover:border-primary hover:text-primary cursor-pointer">
+                            <svg class="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                        </button>
+                        <button type="button"
+                                @click="next()"
+                                aria-label="Prestasi berikutnya"
+                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-surface text-on-surface-muted transition hover:border-primary hover:text-primary cursor-pointer">
+                            <svg class="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                        </button>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
-                    @foreach ($hallOfFame->take(2) as $index => $item)
-                        @php
-                            $hofPayload = [
-                                'title' => $item->title,
-                                'student' => $item->student_name . ' (' . $item->student_class . ')',
-                                'rank' => $item->localized_rank,
-                                'level' => __('level_' . $item->level),
-                                'category' => __('cat_' . $item->category),
-                                'year' => $item->year,
-                                'description' => $item->description,
-                                'image_url' => $item->image_url,
-                            ];
-                        @endphp
-                        <article @click="selected = @js($hofPayload)"
+                {{-- 3-Card Podium Grid (Left Smaller, Center Larger Spotlight, Right Smaller) --}}
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-center">
+                    {{-- Left Side Card (Smaller) --}}
+                    <template x-if="prevItem">
+                        <article @click="selected = prevItem"
                                  role="button"
                                  tabindex="0"
-                                 @keydown.enter.prevent="selected = @js($hofPayload)"
-                                 class="group cursor-pointer h-full rounded-2xl bg-surface border border-border-subtle p-6 flex flex-col sm:flex-row gap-6 items-center shadow-sm text-start transition hover:border-primary/50 hover:shadow-md">
-                            <div class="w-full sm:w-52 shrink-0 rounded-t-full rounded-b-2xl overflow-hidden border-2 {{ $index === 0 ? 'border-gold-accent/60' : 'border-terracotta/60' }}">
-                                <img src="{{ $item->image_url }}" alt="{{ $item->title }}" loading="lazy" decoding="async" class="w-full h-56 object-cover transition-transform duration-300 group-hover:scale-105">
+                                 @keydown.enter.prevent="selected = prevItem"
+                                 class="hidden lg:flex lg:col-span-3 group cursor-pointer flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface/90 shadow-xs text-start transition-all duration-300 hover:border-primary/40 hover:bg-surface hover:shadow-md">
+                            <div class="relative overflow-hidden bg-surface-alabaster">
+                                <img :src="prevItem.image_url" :alt="prevItem.title" class="h-36 w-full object-cover transition-transform duration-300 group-hover:scale-105">
+                                <span class="absolute top-2.5 end-2.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs tabular-nums" x-text="prevItem.year"></span>
                             </div>
-                            <div class="flex flex-col gap-3">
-                                <span class="inline-flex self-start px-3 py-1 rounded-full {{ $index === 0 ? 'bg-gold-accent text-on-surface' : 'bg-terracotta text-on-terracotta' }} text-label-md">
-                                    {{ $item->localized_rank }} {{ __('ach_level_word') }} {{ __('level_' . $item->level) }} &bull; {{ __('cat_' . $item->category) }}
-                                </span>
-                                <h3 class="text-title-lg text-on-surface group-hover:text-primary transition-colors">{{ $item->title }}</h3>
-                                <p class="text-body-md text-on-surface-muted text-pretty">
-                                    <strong>{{ $item->student_name }} ({{ $item->student_class }})</strong> &bull; {{ $item->year }} &mdash; {{ $item->description }}
-                                </p>
+                            <div class="p-3.5 flex flex-col gap-1.5">
+                                <span class="inline-flex self-start rounded-full bg-primary-container px-2 py-0.5 text-[10px] font-bold text-primary" x-text="prevItem.badge"></span>
+                                <h3 class="text-xs font-bold leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors" x-text="prevItem.title"></h3>
+                                <p class="text-[11px] text-on-surface-muted truncate" x-text="prevItem.student"></p>
                             </div>
                         </article>
-                    @endforeach
+                    </template>
+
+                    {{-- Center Card (Larger Active Spotlight) --}}
+                    <template x-if="currentItem">
+                        <article @click="selected = currentItem"
+                                 role="button"
+                                 tabindex="0"
+                                 @keydown.enter.prevent="selected = currentItem"
+                                 :class="(prevItem && nextItem) ? 'lg:col-span-6' : 'lg:col-span-12 max-w-2xl mx-auto w-full'"
+                                 class="group cursor-pointer overflow-hidden rounded-2xl border-2 border-gold-accent/70 bg-surface shadow-md text-start transition-all duration-300 hover:shadow-xl">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 items-stretch">
+                                <div class="sm:col-span-5 relative overflow-hidden bg-surface-alabaster">
+                                    <img :src="currentItem.image_url" :alt="currentItem.title" class="h-48 sm:h-full min-h-[210px] w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                    <span class="absolute top-3 start-3 rounded-full bg-gold-accent px-2.5 py-0.5 text-[10px] font-bold text-on-surface shadow-xs" x-text="currentItem.category"></span>
+                                </div>
+                                <div class="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-3">
+                                    <div class="flex flex-col gap-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="inline-flex rounded-full bg-terracotta px-2.5 py-0.5 text-[11px] font-bold text-on-terracotta" x-text="currentItem.badge"></span>
+                                            <span class="text-xs font-bold text-on-surface-subtle tabular-nums" x-text="currentItem.year"></span>
+                                        </div>
+                                        <h3 class="text-base sm:text-lg font-bold leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors" x-text="currentItem.title"></h3>
+                                        <p class="text-xs font-semibold text-primary" x-text="currentItem.student"></p>
+                                        <p class="text-xs text-on-surface-muted line-clamp-3 leading-relaxed" x-text="currentItem.description"></p>
+                                    </div>
+                                    <div class="pt-2 border-t border-border-subtle/70 flex items-center justify-between text-[11px]">
+                                        <span class="inline-flex items-center gap-1 font-semibold text-primary group-hover:text-terracotta transition-colors">
+                                            <span>{{ __('ach_view_detail') }}</span>
+                                            <span aria-hidden="true" class="rtl:rotate-180">&rarr;</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </template>
+
+                    {{-- Right Side Card (Smaller) --}}
+                    <template x-if="nextItem">
+                        <article @click="selected = nextItem"
+                                 role="button"
+                                 tabindex="0"
+                                 @keydown.enter.prevent="selected = nextItem"
+                                 class="hidden lg:flex lg:col-span-3 group cursor-pointer flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface/90 shadow-xs text-start transition-all duration-300 hover:border-primary/40 hover:bg-surface hover:shadow-md">
+                            <div class="relative overflow-hidden bg-surface-alabaster">
+                                <img :src="nextItem.image_url" :alt="nextItem.title" class="h-36 w-full object-cover transition-transform duration-300 group-hover:scale-105">
+                                <span class="absolute top-2.5 end-2.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs tabular-nums" x-text="nextItem.year"></span>
+                            </div>
+                            <div class="p-3.5 flex flex-col gap-1.5">
+                                <span class="inline-flex self-start rounded-full bg-terracotta-soft px-2 py-0.5 text-[10px] font-bold text-terracotta" x-text="nextItem.badge"></span>
+                                <h3 class="text-xs font-bold leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors" x-text="nextItem.title"></h3>
+                                <p class="text-[11px] text-on-surface-muted truncate" x-text="nextItem.student"></p>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+
+                {{-- Slider Dots --}}
+                <div x-show="items.length > 1" x-cloak class="mt-6 flex items-center justify-center gap-1.5">
+                    <template x-for="(it, idx) in items" :key="'hof-dot-' + idx">
+                        <button type="button"
+                                @click="active = idx"
+                                :aria-label="'Sorotan ' + (idx + 1)"
+                                :class="active === idx ? 'w-7 bg-primary' : 'w-2 bg-slate-300 hover:bg-primary/50'"
+                                class="h-1.5 rounded-full transition-all duration-300 cursor-pointer"></button>
+                    </template>
                 </div>
             </div>
         </section>
@@ -237,8 +357,8 @@
                 </div>
             </div>
 
-            {{-- 3-Column Achievement Cards Grid --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            {{-- 4-Column Compact Achievement Cards Grid --}}
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4 items-stretch">
                 @foreach ($achievements as $achievement)
                     @php
                         $levelBadge = match ($achievement->level) {
@@ -267,26 +387,26 @@
                              role="button"
                              tabindex="0"
                              @keydown.enter.prevent="selected = @js($achPayload)"
-                             class="group cursor-pointer h-full rounded-2xl bg-surface border border-border-subtle overflow-hidden shadow-sm flex flex-col text-start transition hover:border-primary/50 hover:shadow-md">
-                        <div class="relative overflow-hidden">
+                             class="group cursor-pointer h-full rounded-xl bg-surface border border-border-subtle overflow-hidden shadow-xs flex flex-col text-start transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
+                        <div class="relative overflow-hidden bg-surface-alabaster">
                             <img src="{{ $achievement->image_url }}" alt="{{ $achievement->title }}" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover transition-transform duration-300 group-hover:scale-105">
-                            <span class="absolute top-3 end-3 px-3 py-1 rounded-full text-label-md shadow-sm {{ $levelBadge }}">
+                            <span class="absolute top-2 end-2 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-xs {{ $levelBadge }}">
                                 {{ __('level_' . $achievement->level) }}
                             </span>
                         </div>
-                        <div class="p-6 flex flex-col gap-3 flex-1 justify-between">
-                            <div class="flex flex-col gap-2.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-full text-label-md {{ $isNonAkademik ? 'bg-terracotta-soft text-terracotta' : 'bg-primary-container text-primary' }}">
+                        <div class="p-3 sm:p-3.5 flex flex-col gap-2 flex-1 justify-between">
+                            <div class="flex flex-col gap-1.5">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold truncate {{ $isNonAkademik ? 'bg-terracotta-soft text-terracotta' : 'bg-primary-container text-primary' }}">
                                         {{ __('cat_' . $achievement->category) }}
                                     </span>
-                                    <span class="text-label-md text-on-surface-subtle tabular-nums">{{ $achievement->year }}</span>
+                                    <span class="text-[10px] font-medium text-on-surface-subtle tabular-nums shrink-0">{{ $achievement->year }}</span>
                                 </div>
-                                <h3 class="text-title-md text-on-surface group-hover:text-primary transition-colors">{{ $achievement->title }}</h3>
+                                <h3 class="text-xs sm:text-sm font-bold leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors">{{ $achievement->title }}</h3>
                             </div>
-                            <div class="pt-3 border-t border-border-subtle flex items-center justify-between">
-                                <span class="text-body-md text-on-surface-muted">{{ $achievement->student_name }} &bull; {{ $achievement->student_class }}</span>
-                                <span class="material-symbols-outlined text-[18px] {{ $achievement->level === 'nasional' ? 'text-gold-accent' : ($isNonAkademik ? 'text-terracotta' : 'text-primary') }}" aria-hidden="true">workspace_premium</span>
+                            <div class="pt-2 border-t border-border-subtle/70 flex items-center justify-between gap-1.5">
+                                <span class="text-[11px] text-on-surface-muted truncate">{{ $achievement->student_name }} &bull; {{ $achievement->student_class }}</span>
+                                <span class="text-[10px] font-bold text-terracotta shrink-0">{{ $achievement->localized_rank }}</span>
                             </div>
                         </div>
                     </article>

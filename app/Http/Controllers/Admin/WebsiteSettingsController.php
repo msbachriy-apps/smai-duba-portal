@@ -45,7 +45,9 @@ class WebsiteSettingsController extends Controller
             'stat_founded' => ['nullable', 'string', 'max:30'],
             'stat_accreditation' => ['nullable', 'string', 'max:60'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'hero_images' => ['nullable', 'array', 'max:8'],
+            'hero_images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_hero_images' => ['nullable', 'array'],
         ]);
 
         $identitas = SchoolProfile::firstOrCreate(
@@ -58,9 +60,12 @@ class WebsiteSettingsController extends Controller
 
         $existingMeta = is_array($identitas->meta) ? $identitas->meta : [];
         $logoPath = $this->handleImageUpload($request, 'logo', 'school-profiles', $existingMeta['logo_path'] ?? null);
-        $heroPath = $this->handleImageUpload($request, 'image', 'school-profiles', $identitas->image);
+        $currentHeroImages = is_array($existingMeta['hero_images'] ?? null)
+            ? $existingMeta['hero_images']
+            : array_values(array_filter([$identitas->image]));
+        $heroImages = $this->handleMultipleImageUploads($request, 'hero_images', 'school-profiles', $currentHeroImages);
 
-        $identitas->image = $heroPath;
+        $identitas->image = $heroImages[0] ?? null;
         $identitas->title = [
             'id' => $validated['hero_title']['id'] ?? ($identitas->getTranslation('title', 'id') ?: $validated['school_name']),
             'en' => $validated['hero_title']['en'] ?? ($identitas->getTranslation('title', 'en') ?: $validated['school_name']),
@@ -72,8 +77,9 @@ class WebsiteSettingsController extends Controller
             'ar' => $validated['hero_subtitle']['ar'] ?? $identitas->getTranslation('subtitle', 'ar'),
         ];
 
-        $metaFields = collect($validated)->except(['logo', 'image', 'hero_title', 'hero_subtitle'])->toArray();
+        $metaFields = collect($validated)->except(['logo', 'hero_images', 'remove_hero_images', 'hero_title', 'hero_subtitle'])->toArray();
         $metaFields['logo_path'] = $logoPath;
+        $metaFields['hero_images'] = $heroImages;
 
         $identitas->meta = array_merge($existingMeta, $metaFields);
         $identitas->save();

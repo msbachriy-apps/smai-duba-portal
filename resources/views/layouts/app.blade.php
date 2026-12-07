@@ -3,15 +3,32 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', __('school_name') . ' — ' . __('school_subtitle'))</title>
-    <meta name="description" content="@yield('meta_description', __('hero_subtitle'))">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-smai.png') }}">
-
     @php
         $currentRouteName = request()->route()?->getName();
         $currentRouteParams = request()->route()?->parameters() ?? [];
+        $layoutMeta = \Illuminate\Support\Facades\Cache::remember('public.profile.identitas', 3600, function () {
+            return \App\Models\SchoolProfile::where('key', 'identitas')->first()?->meta ?? [];
+        });
+        $layoutMeta = is_array($layoutMeta) ? $layoutMeta : [];
+        $layoutLogoUrl = !empty($layoutMeta['logo_path']) ? asset('storage/' . $layoutMeta['logo_path']) : asset('images/logo-smai.png');
+        $layoutLocale = app()->getLocale();
+        $layoutSchoolName = ($layoutLocale === 'id' && !empty($layoutMeta['school_name'])) ? $layoutMeta['school_name'] : __('school_name');
+        $layoutSchoolSubtitle = ($layoutLocale === 'id' && !empty($layoutMeta['school_subtitle'])) ? $layoutMeta['school_subtitle'] : __('school_subtitle');
+        $layoutEmail = $layoutMeta['email'] ?? 'smaitsbatiyahduba@gmail.com';
+        $layoutPhone = $layoutMeta['phone'] ?? ($layoutMeta['whatsapp'] ?? '+62-878-6192-0666');
+        $layoutAddress = $layoutMeta['address'] ?? ($layoutMeta['alamat'] ?? 'Dsn. Ponpes Banyuanyar, Desa Potoan Daja, Kec. Palengaan');
+        $layoutSameAs = array_values(array_filter([
+            $layoutMeta['instagram_url'] ?? 'https://www.instagram.com/smaitsbatiyah.duba/',
+            $layoutMeta['youtube_url'] ?? 'https://www.youtube.com/@smaitsbatiyahduba',
+            $layoutMeta['tiktok_url'] ?? 'https://www.tiktok.com/@smaitsbatiyah.duba',
+            $layoutMeta['facebook_url'] ?? 'https://www.facebook.com/smaitsbatiyah.duba',
+        ]));
     @endphp
+    <title>@yield('title', $layoutSchoolName . ' — ' . $layoutSchoolSubtitle)</title>
+    <meta name="description" content="@yield('meta_description', __('hero_subtitle'))">
+    <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <link rel="icon" type="image/png" href="{{ $layoutLogoUrl }}">
     @if ($currentRouteName && \Illuminate\Support\Facades\Route::has($currentRouteName))
         @foreach (['id', 'en', 'ar'] as $altLocale)
             <link rel="alternate" hreflang="{{ $altLocale }}" href="{{ route($currentRouteName, array_merge($currentRouteParams, ['locale' => $altLocale])) }}">
@@ -20,18 +37,31 @@
     @endif
 
     {{-- Dynamic Open Graph & Twitter Card Meta Tags --}}
-    <meta property="og:site_name" content="{{ __('school_name') }} {{ __('school_subtitle') }}">
+    @php
+        $resolvedOgImage = trim($__env->yieldContent('og_image', $layoutLogoUrl));
+        if (str_starts_with($resolvedOgImage, '/')) {
+            $resolvedOgImage = url($resolvedOgImage);
+        }
+    @endphp
+    <meta property="og:site_name" content="{{ $layoutSchoolName }} {{ $layoutSchoolSubtitle }}">
     <meta property="og:locale" content="{{ match(app()->getLocale()) { 'en' => 'en_US', 'ar' => 'ar_SA', default => 'id_ID' } }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
-    <meta property="og:title" content="@yield('og_title', $__env->yieldContent('title', __('school_name') . ' — ' . __('school_subtitle')))">
+    <meta property="og:title" content="@yield('og_title', $__env->yieldContent('title', $layoutSchoolName . ' — ' . $layoutSchoolSubtitle))">
     <meta property="og:description" content="@yield('og_description', $__env->yieldContent('meta_description', __('hero_subtitle')))">
     <meta property="og:url" content="@yield('canonical', url()->current())">
-    <meta property="og:image" content="@yield('og_image', asset('images/logo-smai.png'))">
+    <meta property="og:image" content="{{ $resolvedOgImage }}">
+    @if (str_starts_with($resolvedOgImage, 'https://'))
+        <meta property="og:image:secure_url" content="{{ $resolvedOgImage }}">
+    @endif
+    <meta property="og:image:width" content="@yield('og_image_width', '1200')">
+    <meta property="og:image:height" content="@yield('og_image_height', '675')">
+    <meta property="og:image:alt" content="@yield('og_image_alt', $layoutSchoolName)">
 
     <meta name="twitter:card" content="@yield('twitter_card', 'summary_large_image')">
-    <meta name="twitter:title" content="@yield('og_title', $__env->yieldContent('title', __('school_name') . ' — ' . __('school_subtitle')))">
+    <meta name="twitter:title" content="@yield('og_title', $__env->yieldContent('title', $layoutSchoolName . ' — ' . $layoutSchoolSubtitle))">
     <meta name="twitter:description" content="@yield('og_description', $__env->yieldContent('meta_description', __('hero_subtitle')))">
-    <meta name="twitter:image" content="@yield('og_image', asset('images/logo-smai.png'))">
+    <meta name="twitter:image" content="{{ $resolvedOgImage }}">
+    <meta name="twitter:image:alt" content="@yield('og_image_alt', $layoutSchoolName)">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,25 +79,20 @@
         {!! json_encode([
             '@context' => 'https://schema.org',
             '@type' => ['HighSchool', 'EducationalOrganization'],
-            'name' => 'SMA Al-Itsbatiyah Darul Ulum Banyuanyar',
+            'name' => trim($layoutSchoolName . ' ' . $layoutSchoolSubtitle),
             'url' => url('/'),
-            'logo' => asset('images/logo-smai.png'),
-            'email' => 'smaitsbatiyahduba@gmail.com',
-            'telephone' => '+62-878-6192-0666',
+            'logo' => $layoutLogoUrl,
+            'email' => $layoutEmail,
+            'telephone' => $layoutPhone,
             'address' => [
                 '@type' => 'PostalAddress',
-                'streetAddress' => 'Dsn. Ponpes Banyuanyar, Desa Potoan Daja, Kec. Palengaan',
+                'streetAddress' => $layoutAddress,
                 'addressLocality' => 'Pamekasan',
                 'addressRegion' => 'Jawa Timur',
                 'postalCode' => '69362',
                 'addressCountry' => 'ID',
             ],
-            'sameAs' => [
-                'https://www.instagram.com/smaitsbatiyah.duba/',
-                'https://www.youtube.com/@smaitsbatiyahduba',
-                'https://www.tiktok.com/@smaitsbatiyah.duba',
-                'https://www.facebook.com/smaitsbatiyah.duba',
-            ],
+            'sameAs' => $layoutSameAs,
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
     @stack('head')
@@ -80,11 +105,11 @@
          style="display: none;">
         <div class="relative flex items-center justify-center w-24 h-24">
             <div class="absolute inset-0 rounded-full border-2 border-gold-accent/20 border-t-gold-accent animate-spin"></div>
-            <img src="{{ asset('images/logo-smai.png') }}" alt="{{ __('school_name') }}" class="w-14 h-14 object-contain">
+            <img src="{{ $layoutLogoUrl }}" alt="{{ $layoutSchoolName }}" class="w-14 h-14 object-contain">
         </div>
         <div class="flex flex-col items-center text-center gap-1 px-6">
-            <span class="text-label-lg font-bold tracking-wider uppercase text-on-footer">{{ __('school_name') }}</span>
-            <span class="text-label-md text-gold-accent/90">{{ __('school_subtitle') }}</span>
+            <span class="text-label-lg font-bold tracking-wider uppercase text-on-footer">{{ $layoutSchoolName }}</span>
+            <span class="text-label-md text-gold-accent/90">{{ $layoutSchoolSubtitle }}</span>
         </div>
     </div>
     <script>

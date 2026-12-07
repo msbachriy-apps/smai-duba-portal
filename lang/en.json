@@ -379,5 +379,8 @@
     "ach_rank_national_finalist": "National Finalist",
     "ach_rank_gold": "Gold Medal",
     "ach_rank_silver": "Silver Medal",
-    "ach_rank_bronze": "Bronze Medal"
+    "ach_rank_bronze": "Bronze Medal",
+    "ach_hof_badge": "HALL OF FAME",
+    "ach_hof_title": "Top Achievement Highlights",
+    "ach_view_detail": "View achievement details"
 }

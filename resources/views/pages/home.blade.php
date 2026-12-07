@@ -4,12 +4,16 @@
     @php
         $currentLocale = app()->getLocale();
         $programIcons = ['menu_book', 'history_edu', 'explore'];
-        $heroSlides = array_values(array_unique(array_filter([
-            $identitas?->image_url ?? asset('storage/seeders/hero-building.jpg'),
-            asset('storage/seeders/facility-kelas.jpg'),
-            asset('storage/seeders/facility-lab.jpg'),
-            asset('storage/seeders/facility-perpus.jpg'),
-        ])));
+        $identitasMeta = is_array($identitas?->meta) ? $identitas->meta : [];
+        $configuredHeroImages = is_array($identitasMeta['hero_images'] ?? null) ? array_filter($identitasMeta['hero_images']) : [];
+        $heroSlides = !empty($configuredHeroImages)
+            ? array_values(array_unique(array_map(fn ($path) => asset('storage/' . $path), $configuredHeroImages)))
+            : array_values(array_unique(array_filter([
+                $identitas?->image_url ?? asset('storage/seeders/hero-building.jpg'),
+                asset('storage/seeders/facility-kelas.jpg'),
+                asset('storage/seeders/facility-lab.jpg'),
+                asset('storage/seeders/facility-perpus.jpg'),
+            ])));
         $heroTitleCustom = $identitas?->getTranslation('title', $currentLocale, false);
         $heroTitleText = ($heroTitleCustom && !in_array($heroTitleCustom, [
             'Identitas Sekolah',
@@ -25,6 +29,20 @@
         $heroSubtitleText = ($heroSubtitleCustom && !str_starts_with($heroSubtitleCustom, 'NPSN:') && !str_starts_with($heroSubtitleCustom, 'الرقم الوطني'))
             ? $heroSubtitleCustom
             : __('hero_subtitle');
+        $statFounded = !empty($identitasMeta['stat_founded']) ? $identitasMeta['stat_founded'] : __('stat_founded_value');
+        $rawAccreditation = !empty($identitasMeta['stat_accreditation'])
+            ? $identitasMeta['stat_accreditation']
+            : ($identitasMeta['akreditasi'] ?? 'B');
+        $accreditationPrefix = match ($currentLocale) {
+            'en' => 'Accreditation',
+            'ar' => 'اعتماد',
+            default => 'Akreditasi',
+        };
+        $statAccreditation = str_contains(strtolower((string) $rawAccreditation), 'akreditasi')
+            || str_contains(strtolower((string) $rawAccreditation), 'accreditation')
+            || str_contains((string) $rawAccreditation, 'اعتماد')
+            ? $rawAccreditation
+            : trim($accreditationPrefix . ' ' . $rawAccreditation);
     @endphp
 
     {{-- 2. Hero Section (Full-Width Immersive Editorial Banner with Auto-Sliding Background) --}}
@@ -123,7 +141,7 @@
                         </span>
                         <div class="flex flex-col gap-0.5 min-w-0">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-lg sm:text-xl lg:text-[22px] font-bold text-primary tabular-nums leading-tight">{{ __('stat_founded_value') }}</span>
+                                <span class="text-lg sm:text-xl lg:text-[22px] font-bold text-primary tabular-nums leading-tight">{{ $statFounded }}</span>
                                 <span class="lg:hidden text-primary/70 shrink-0" aria-hidden="true">
                                     <span class="material-symbols-outlined text-[18px]">history_edu</span>
                                 </span>
@@ -139,7 +157,7 @@
                         </span>
                         <div class="flex flex-col gap-0.5 min-w-0">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-lg sm:text-xl lg:text-[22px] font-bold text-terracotta leading-tight">{{ __('stat_accreditation_value') }}</span>
+                                <span class="text-lg sm:text-xl lg:text-[22px] font-bold text-terracotta leading-tight">{{ $statAccreditation }}</span>
                                 <span class="lg:hidden text-terracotta/70 shrink-0" aria-hidden="true">
                                     <span class="material-symbols-outlined text-[18px]">verified</span>
                                 </span>
@@ -243,7 +261,21 @@
                     @php
                         $isTerracotta = $index === 1;
                         $iconName = $programIcons[$index % count($programIcons)];
-                    @endphp
+                        $statFounded = !empty($identitasMeta['stat_founded']) ? $identitasMeta['stat_founded'] : __('stat_founded_value');
+        $rawAccreditation = !empty($identitasMeta['stat_accreditation'])
+            ? $identitasMeta['stat_accreditation']
+            : ($identitasMeta['akreditasi'] ?? 'B');
+        $accreditationPrefix = match ($currentLocale) {
+            'en' => 'Accreditation',
+            'ar' => 'اعتماد',
+            default => 'Akreditasi',
+        };
+        $statAccreditation = str_contains(strtolower((string) $rawAccreditation), 'akreditasi')
+            || str_contains(strtolower((string) $rawAccreditation), 'accreditation')
+            || str_contains((string) $rawAccreditation, 'اعتماد')
+            ? $rawAccreditation
+            : trim($accreditationPrefix . ' ' . $rawAccreditation);
+    @endphp
                     <article class="h-full rounded-2xl bg-surface border border-border-subtle p-8 flex flex-col gap-4 shadow-sm text-start transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                         <div class="w-12 h-12 rounded-xl {{ $isTerracotta ? 'bg-terracotta-soft text-terracotta' : 'bg-primary-container text-primary' }} flex items-center justify-center">
                             <span class="material-symbols-outlined text-[26px]">{{ $iconName }}</span>
@@ -307,7 +339,21 @@
                                     'description' => $achievement->description,
                                     'image_url' => $achievement->image_url,
                                 ];
-                            @endphp
+                                $statFounded = !empty($identitasMeta['stat_founded']) ? $identitasMeta['stat_founded'] : __('stat_founded_value');
+        $rawAccreditation = !empty($identitasMeta['stat_accreditation'])
+            ? $identitasMeta['stat_accreditation']
+            : ($identitasMeta['akreditasi'] ?? 'B');
+        $accreditationPrefix = match ($currentLocale) {
+            'en' => 'Accreditation',
+            'ar' => 'اعتماد',
+            default => 'Akreditasi',
+        };
+        $statAccreditation = str_contains(strtolower((string) $rawAccreditation), 'akreditasi')
+            || str_contains(strtolower((string) $rawAccreditation), 'accreditation')
+            || str_contains((string) $rawAccreditation, 'اعتماد')
+            ? $rawAccreditation
+            : trim($accreditationPrefix . ' ' . $rawAccreditation);
+    @endphp
                             <article x-show="filter === 'all' || filter === '{{ $achievement->category }}'"
                                      x-transition
                                      @click="selected = @js($achPayload)"
@@ -342,7 +388,21 @@
                             'testimonial' => $al->testimonial,
                             'image_url' => $al->image_url,
                         ]);
-                    @endphp
+                        $statFounded = !empty($identitasMeta['stat_founded']) ? $identitasMeta['stat_founded'] : __('stat_founded_value');
+        $rawAccreditation = !empty($identitasMeta['stat_accreditation'])
+            ? $identitasMeta['stat_accreditation']
+            : ($identitasMeta['akreditasi'] ?? 'B');
+        $accreditationPrefix = match ($currentLocale) {
+            'en' => 'Accreditation',
+            'ar' => 'اعتماد',
+            default => 'Akreditasi',
+        };
+        $statAccreditation = str_contains(strtolower((string) $rawAccreditation), 'akreditasi')
+            || str_contains(strtolower((string) $rawAccreditation), 'accreditation')
+            || str_contains((string) $rawAccreditation, 'اعتماد')
+            ? $rawAccreditation
+            : trim($accreditationPrefix . ' ' . $rawAccreditation);
+    @endphp
                     <div id="alumni" class="lg:col-span-5"
                          x-data="{
                              active: 0,
@@ -434,48 +494,107 @@
         </div>
     </section>
 
-    {{-- 7. Berita & Artikel Kegiatan (3-Column Editorial Grid) --}}
+    {{-- 7. Berita & Artikel Kegiatan (Clean 1+4 Editorial News Showcase) --}}
     @if ($articles->isNotEmpty())
+        @php
+            $leadArticle = $articles->first();
+            $sideArticles = $articles->slice(1)->values();
+        @endphp
         <section id="artikel" class="bg-surface-alabaster py-section-md lg:py-section-lg border-t border-border-subtle">
-            <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-                    <div class="flex flex-col gap-2 text-start">
+            <div class="max-w-7xl mx-auto px-4 sm:px-gutter-lg lg:px-gutter-xl">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
+                    <div class="flex flex-col gap-1.5 text-start">
                         <span class="text-label-md text-terracotta uppercase tracking-widest">{{ __('home_articles_badge') }}</span>
                         <h2 class="text-headline-lg-mobile md:text-headline-lg text-on-surface">{{ __('home_articles_title') }}</h2>
                     </div>
                     <a href="{{ route('articles.index', ['locale' => $currentLocale]) }}"
-                       class="inline-flex items-center gap-1.5 text-label-lg text-primary hover:text-terracotta transition-colors duration-150 shrink-0">
+                       class="inline-flex items-center gap-1.5 text-label-lg text-primary hover:text-terracotta transition-colors duration-150 shrink-0 self-start sm:self-auto">
                         <span>{{ __('home_articles_all') }} &#8599;</span>
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-                    @foreach ($articles as $index => $article)
-                        <article class="h-full rounded-2xl bg-surface border border-border-subtle overflow-hidden shadow-sm flex flex-col text-start transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
-                            <a href="{{ route('articles.show', ['locale' => $currentLocale, 'slug' => $article->slug]) }}" class="block overflow-hidden">
-                                <img src="{{ $article->image_url }}"
-                                     alt="{{ $article->title }}"
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+                    {{-- Featured Lead Article --}}
+                    @if ($leadArticle)
+                        <article class="group lg:col-span-6 h-full rounded-2xl bg-surface border border-border-subtle overflow-hidden shadow-xs flex flex-col text-start transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
+                            <a href="{{ route('articles.show', ['locale' => $currentLocale, 'slug' => $leadArticle->slug]) }}"
+                               class="block overflow-hidden bg-surface-alabaster">
+                                <img src="{{ $leadArticle->image_url }}"
+                                     alt="{{ $leadArticle->title }}"
                                      loading="lazy"
                                      decoding="async"
-                                     class="w-full aspect-video object-cover transition-transform duration-300 hover:scale-105">
+                                     class="w-full aspect-[16/10] object-cover transition-transform duration-300 group-hover:scale-105">
                             </a>
-                            <div class="p-6 flex flex-col gap-3 flex-1">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="px-3 py-1 rounded-full {{ $index === 1 ? 'bg-terracotta-soft text-terracotta' : 'bg-primary-container text-primary' }} text-label-md">
-                                        {{ $article->category?->name }}
-                                    </span>
-                                    <span class="text-label-md text-on-surface-subtle tabular-nums">
-                                        {{ $article->published_at?->translatedFormat('d M Y') }}
-                                    </span>
+                            <div class="p-4 sm:p-6 flex flex-col justify-between gap-3 flex-1">
+                                <div class="flex flex-col gap-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        @if ($leadArticle->category)
+                                            <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-primary text-[11px] font-bold">
+                                                {{ $leadArticle->category->name }}
+                                            </span>
+                                        @endif
+                                        <span class="text-[11px] font-medium text-on-surface-subtle tabular-nums">
+                                            {{ $leadArticle->published_at?->translatedFormat('d M Y') }}
+                                        </span>
+                                    </div>
+                                    <h3 class="text-base sm:text-xl font-bold leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
+                                        <a href="{{ route('articles.show', ['locale' => $currentLocale, 'slug' => $leadArticle->slug]) }}">
+                                            {{ $leadArticle->title }}
+                                        </a>
+                                    </h3>
+                                    @if ($leadArticle->excerpt)
+                                        <p class="line-clamp-2 text-xs sm:text-sm text-on-surface-muted leading-relaxed">
+                                            {{ $leadArticle->excerpt }}
+                                        </p>
+                                    @endif
                                 </div>
-                                <h3 class="text-title-lg text-on-surface">
-                                    <a href="{{ route('articles.show', ['locale' => $currentLocale, 'slug' => $article->slug]) }}" class="hover:text-primary transition-colors">
-                                        {{ $article->title }}
+
+                                <div class="pt-2 border-t border-border-subtle/70 flex items-center justify-end">
+                                    <a href="{{ route('articles.show', ['locale' => $currentLocale, 'slug' => $leadArticle->slug]) }}"
+                                       class="inline-flex items-center gap-1 text-xs font-bold text-primary group-hover:text-terracotta transition-colors">
+                                        <span>{{ __('btn_read_more') }}</span>
+                                        <span aria-hidden="true" class="rtl:rotate-180">&rarr;</span>
                                     </a>
-                                </h3>
+                                </div>
                             </div>
                         </article>
-                    @endforeach
+                    @endif
+
+                    {{-- Side Compact List (Up to 4 Articles) --}}
+                    @if ($sideArticles->isNotEmpty())
+                        <div class="lg:col-span-6 flex flex-col justify-between gap-3">
+                            @foreach ($sideArticles as $idx => $article)
+                                <article class="group flex-1 rounded-xl bg-surface border border-border-subtle p-3 sm:p-3.5 flex items-center gap-3.5 text-start shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-sm">
+                                    <a href="{{ route('articles.show', ['locale' => $currentLocale, 'slug' => $article->slug]) }}"
+                                       class="w-24 h-20 sm:w-28 sm:h-22 shrink-0 overflow-hidden rounded-lg bg-surface-alabaster">
+                                        <img src="{{ $article->image_url }}"
+                                             alt="{{ $article->title }}"
+                                             loading="lazy"
+                                             decoding="async"
+                                             class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
+                                    </a>
+                                    <div class="flex flex-col gap-1 min-w-0 flex-1">
+                                        <div class="flex items-center gap-2 text-[10px] sm:text-[11px]">
+                                            @if ($article->category)
+                                                <span class="font-bold uppercase tracking-wide {{ $idx % 2 === 1 ? 'text-terracotta' : 'text-primary' }} truncate">
+                                                    {{ $article->category->name }}
+                                                </span>
+                                                <span class="text-slate-300" aria-hidden="true">&bull;</span>
+                                            @endif
+                                            <span class="text-on-surface-subtle tabular-nums shrink-0">
+                                                {{ $article->published_at?->translatedFormat('d M Y') }}
+                                            </span>
+                                        </div>
+                                        <h3 class="text-xs sm:text-sm font-bold leading-snug text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
+                                            <a href="{{ route('articles.show', ['locale' => $currentLocale, 'slug' => $article->slug]) }}">
+                                                {{ $article->title }}
+                                            </a>
+                                        </h3>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </div>
         </section>

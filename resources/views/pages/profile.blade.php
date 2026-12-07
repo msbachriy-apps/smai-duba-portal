@@ -114,7 +114,7 @@
                             </div>
                             <div class="flex flex-col gap-0.5">
                                 <dt class="text-label-md text-on-surface-subtle">{{ __('profile_address_label') }}</dt>
-                                <dd class="text-body-md text-on-surface-muted">{{ ($currentLocale === 'id' && !empty($identitasMeta['alamat'])) ? $identitasMeta['alamat'] : __('footer_address') }}</dd>
+                                <dd class="text-body-md text-on-surface-muted">{{ ($currentLocale === 'id' && (!empty($identitasMeta['address']) || !empty($identitasMeta['alamat']))) ? ($identitasMeta['address'] ?? $identitasMeta['alamat']) : __('footer_address') }}</dd>
                             </div>
                         </dl>
                     </div>
@@ -496,31 +496,157 @@
     </section>
 
     {{-- 7. Section 5: Sarana & Prasarana (on #FAFAF8) --}}
-    <section id="fasilitas" class="bg-surface-alabaster py-section-md lg:py-section-lg border-t border-border-subtle">
-        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl flex flex-col gap-10">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                <div class="flex flex-col gap-2 text-start">
+    @php
+        $facilityGalleryPool = [
+            asset('storage/seeders/facility-kelas.jpg'),
+            asset('storage/seeders/facility-lab.jpg'),
+            asset('storage/seeders/facility-perpus.jpg'),
+            asset('storage/seeders/hero-building.jpg'),
+            asset('storage/seeders/program-pesantren.jpg'),
+            asset('storage/seeders/program-falak.jpg'),
+        ];
+    @endphp
+    <section id="fasilitas"
+             x-data="{
+                 selected: null,
+                 activePhoto: 0,
+                 openFacility(payload) {
+                     this.selected = payload;
+                     this.activePhoto = 0;
+                 },
+                 prevPhoto() {
+                     if (!this.selected || !this.selected.photos.length) return;
+                     this.activePhoto = (this.activePhoto - 1 + this.selected.photos.length) % this.selected.photos.length;
+                 },
+                 nextPhoto() {
+                     if (!this.selected || !this.selected.photos.length) return;
+                     this.activePhoto = (this.activePhoto + 1) % this.selected.photos.length;
+                 }
+             }"
+             class="bg-surface-alabaster py-section-md lg:py-section-lg border-t border-border-subtle">
+        <div class="max-w-7xl mx-auto px-4 sm:px-gutter-lg lg:px-gutter-xl flex flex-col gap-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                <div class="flex flex-col gap-1.5 text-start">
                     <span class="text-label-md text-terracotta uppercase tracking-widest">{{ __('profile_fac_badge') }}</span>
                     <h2 class="text-headline-lg-mobile md:text-headline-lg text-on-surface">{{ __('profile_fac_title') }}</h2>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="px-3.5 py-1.5 rounded-full bg-primary-container text-primary text-label-md tabular-nums">{{ __('profile_fac_pill_class') }}</span>
-                    <span class="px-3.5 py-1.5 rounded-full bg-primary-container text-primary text-label-md tabular-nums">{{ __('profile_fac_pill_lab') }}</span>
-                    <span class="px-3.5 py-1.5 rounded-full bg-primary-container text-primary text-label-md tabular-nums">{{ __('profile_fac_pill_lib') }}</span>
-                    <span class="px-3.5 py-1.5 rounded-full bg-terracotta-soft text-terracotta text-label-md">{{ __('profile_fac_pill_pesantren') }}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-full bg-primary-container text-primary text-xs font-semibold tabular-nums">{{ __('profile_fac_pill_class') }}</span>
+                    <span class="px-3 py-1 rounded-full bg-primary-container text-primary text-xs font-semibold tabular-nums">{{ __('profile_fac_pill_lab') }}</span>
+                    <span class="px-3 py-1 rounded-full bg-primary-container text-primary text-xs font-semibold tabular-nums">{{ __('profile_fac_pill_lib') }}</span>
+                    <span class="px-3 py-1 rounded-full bg-terracotta-soft text-terracotta text-xs font-semibold">{{ __('profile_fac_pill_pesantren') }}</span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+            <div class="flex flex-wrap justify-center gap-3.5 sm:gap-4">
                 @foreach ($facilities as $facility)
-                    <article class="h-full rounded-2xl bg-surface border border-border-subtle overflow-hidden shadow-sm flex flex-col text-start">
-                        <img src="{{ $facility->image_url }}" alt="{{ $facility->name }}" loading="lazy" decoding="async" class="w-full aspect-video object-cover">
-                        <div class="p-5 flex flex-col gap-1.5">
-                            <h3 class="text-title-md text-on-surface">{{ $facility->name }}</h3>
-                            <p class="text-body-md text-on-surface-muted">{{ $facility->description }}</p>
+                    @php
+                        $facPhotos = collect([$facility->image_url])
+                            ->merge($facilities->where('id', '!=', $facility->id)->pluck('image_url'))
+                            ->merge($facilityGalleryPool)
+                            ->filter()
+                            ->unique()
+                            ->take(4)
+                            ->values()
+                            ->all();
+                        $facPayload = [
+                            'name' => $facility->name,
+                            'description' => $facility->description,
+                            'quantity' => $facility->quantity,
+                            'photos' => $facPhotos,
+                        ];
+                    @endphp
+                    <article @click="openFacility(@js($facPayload))"
+                             role="button"
+                             tabindex="0"
+                             @keydown.enter.prevent="openFacility(@js($facPayload))"
+                             class="group cursor-pointer w-[calc(50%-0.4375rem)] md:w-[calc(33.333%-0.667rem)] lg:w-[calc(25%-0.75rem)] rounded-xl bg-surface border border-border-subtle overflow-hidden shadow-xs flex flex-col text-start transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md">
+                        <div class="relative overflow-hidden bg-surface-alabaster">
+                            <img src="{{ $facility->image_url }}"
+                                 alt="{{ $facility->name }}"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full aspect-[16/10] object-cover transition-transform duration-300 group-hover:scale-105">
+                            <span class="absolute bottom-2 end-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                                </svg>
+                                <span>{{ count($facPhotos) }}</span>
+                            </span>
+                        </div>
+                        <div class="p-3 sm:p-3.5 flex flex-col gap-1 flex-1">
+                            <h3 class="text-xs sm:text-sm font-bold text-on-surface line-clamp-1 group-hover:text-primary transition-colors">{{ $facility->name }}</h3>
+                            <p class="text-[11px] sm:text-xs text-on-surface-muted line-clamp-2 leading-relaxed">{{ $facility->description }}</p>
                         </div>
                     </article>
                 @endforeach
+            </div>
+        </div>
+
+        {{-- Modal Galeri Foto Fasilitas --}}
+        <div x-show="selected"
+             x-cloak
+             x-transition.opacity
+             @keydown.escape.window="selected = null"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
+            <div @click.outside="selected = null"
+                 class="w-full max-w-2xl overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-xl text-start">
+                <template x-if="selected">
+                    <div>
+                        <div class="relative bg-black">
+                            <img :src="selected.photos[activePhoto]"
+                                 :alt="selected.name"
+                                 class="aspect-video w-full object-cover">
+
+                            <div x-show="selected.photos.length > 1" class="pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 flex items-center justify-between">
+                                <button type="button"
+                                        @click="prevPhoto()"
+                                        aria-label="Foto sebelumnya"
+                                        class="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs transition hover:bg-primary cursor-pointer">
+                                    <svg class="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                                </button>
+                                <button type="button"
+                                        @click="nextPhoto()"
+                                        aria-label="Foto berikutnya"
+                                        class="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-xs transition hover:bg-primary cursor-pointer">
+                                    <svg class="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                                </button>
+                            </div>
+
+                            <span class="absolute top-3 end-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white tabular-nums"
+                                  x-text="(activePhoto + 1) + ' / ' + selected.photos.length"></span>
+                        </div>
+
+                        {{-- Thumbnail Strip --}}
+                        <div x-show="selected.photos.length > 1" class="grid grid-cols-4 gap-2 bg-surface-alabaster p-3 border-b border-border-subtle">
+                            <template x-for="(photo, pIdx) in selected.photos" :key="'fac-thumb-' + pIdx">
+                                <button type="button"
+                                        @click="activePhoto = pIdx"
+                                        :class="activePhoto === pIdx ? 'ring-2 ring-primary opacity-100' : 'opacity-60 hover:opacity-100'"
+                                        class="overflow-hidden rounded-lg transition cursor-pointer">
+                                    <img :src="photo" :alt="selected.name" class="aspect-video w-full object-cover">
+                                </button>
+                            </template>
+                        </div>
+
+                        <div class="p-5 flex flex-col gap-2.5">
+                            <div class="flex items-center justify-between gap-3">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface" x-text="selected.name"></h3>
+                                <span x-show="selected.quantity > 0"
+                                      class="rounded-full bg-primary-container px-2.5 py-0.5 text-[11px] font-bold text-primary tabular-nums shrink-0"
+                                      x-text="selected.quantity + ' Unit'"></span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-on-surface-muted leading-relaxed" x-text="selected.description"></p>
+                            <div class="pt-2 border-t border-border-subtle flex justify-end">
+                                <button type="button"
+                                        @click="selected = null"
+                                        class="rounded-lg border border-border-subtle px-4 py-1.5 text-xs font-semibold text-on-surface-muted hover:text-on-surface cursor-pointer">
+                                    Tutup
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
             </div>
         </div>
     </section>

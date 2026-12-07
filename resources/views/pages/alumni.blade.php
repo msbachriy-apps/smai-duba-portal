@@ -183,7 +183,67 @@
     </section>
 
     {{-- 3. Direktori Profil Alumni Terverifikasi --}}
-    <section id="direktori-alumni" class="border-b border-border-subtle bg-surface-alabaster py-14 lg:py-20">
+    <section id="direktori-alumni"
+             x-data="{
+                 baseUrl: @js(route('alumni.index', ['locale' => $currentLocale])),
+                 status: @js($selectedStatus),
+                 year: @js((string) $selectedYear),
+                 search: @js($search),
+                 loading: false,
+                 selectedAlumni: null,
+                 controller: null,
+                 buildUrl(pageUrl = null) {
+                     if (pageUrl) return pageUrl;
+                     const url = new URL(this.baseUrl, window.location.origin);
+                     if (this.status) url.searchParams.set('status', this.status);
+                     if (this.year) url.searchParams.set('tahun', this.year);
+                     if (this.search.trim() !== '') url.searchParams.set('q', this.search.trim());
+                     return url.toString();
+                 },
+                 async fetchAlumni(targetUrl) {
+                     if (this.controller) this.controller.abort();
+                     this.controller = new AbortController();
+                     this.loading = true;
+                     try {
+                         const res = await fetch(targetUrl, {
+                             headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                             signal: this.controller.signal,
+                         });
+                         const html = await res.text();
+                         const doc = new DOMParser().parseFromString(html, 'text/html');
+                         const newResults = doc.getElementById('alumni-results');
+                         const currentResults = document.getElementById('alumni-results');
+                         if (newResults && currentResults) {
+                             currentResults.innerHTML = newResults.innerHTML;
+                         }
+                         window.history.replaceState({}, '', targetUrl);
+                     } catch (e) {
+                         if (e.name !== 'AbortError') window.location.href = targetUrl;
+                     } finally {
+                         this.loading = false;
+                     }
+                 },
+                 setStatus(val) {
+                     this.status = val;
+                     this.fetchAlumni(this.buildUrl());
+                 },
+                 resetFilters() {
+                     this.status = '';
+                     this.year = '';
+                     this.search = '';
+                     this.fetchAlumni(this.buildUrl());
+                 },
+                 handlePaginationClick(e) {
+                     const link = e.target.closest('a[href]');
+                     if (!link) return;
+                     const href = link.getAttribute('href');
+                     if (!href) return;
+                     e.preventDefault();
+                     this.fetchAlumni(href);
+                 }
+             }"
+             @keydown.escape.window="selectedAlumni = null"
+             class="border-b border-border-subtle bg-surface-alabaster py-14 lg:py-20">
         <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col gap-2 text-start">
                 <span class="text-xs font-bold uppercase tracking-wider text-terracotta">{{ __('section_alumni_badge') }}</span>
@@ -193,62 +253,69 @@
                 </p>
             </div>
 
-            {{-- Filter Bar (Year Dropdown & Search Left + Status Pills Right) --}}
+            {{-- Filter Bar (Year Dropdown & Live Search Left + Live Status Pills Right) --}}
             <div class="flex flex-col justify-between gap-4 rounded-2xl border border-border-subtle bg-surface p-4 shadow-sm lg:flex-row lg:items-center lg:p-5">
-                <form action="{{ route('alumni.index', ['locale' => $currentLocale]) }}" method="GET" class="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
-                    @if ($selectedStatus !== '')
-                        <input type="hidden" name="status" value="{{ $selectedStatus }}">
-                    @endif
+                <form action="{{ route('alumni.index', ['locale' => $currentLocale]) }}" method="GET" @submit.prevent="fetchAlumni(buildUrl())" class="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
                     <label for="filter-tahun" class="sr-only">{{ __('alumni_filter_year') }}</label>
                     <select
                         id="filter-tahun"
                         name="tahun"
-                        onchange="this.form.submit()"
+                        x-model="year"
+                        @change="fetchAlumni(buildUrl())"
                         class="w-full rounded-lg border border-border-subtle bg-surface-alabaster px-3.5 py-2 text-label-md text-on-surface focus:border-primary focus:outline-none sm:w-44"
                     >
                         <option value="">{{ __('alumni_filter_all_years') }}</option>
                         @foreach ($graduationYears as $yr)
-                            <option value="{{ $yr }}" @selected((string) $selectedYear === (string) $yr)>
+                            <option value="{{ $yr }}">
                                 {{ __('alumni_cohort_prefix') }} {{ $yr }}
                             </option>
                         @endforeach
                     </select>
 
-                    <div class="relative w-full sm:w-48">
+                    <div class="relative w-full sm:w-52">
                         <input
                             type="search"
                             name="q"
-                            value="{{ $search }}"
+                            x-model="search"
+                            @input.debounce.350ms="fetchAlumni(buildUrl())"
                             placeholder="{{ __('alumni_search_placeholder') }}"
                             class="w-full rounded-lg border border-border-subtle bg-surface-alabaster py-2 px-3.5 text-label-md text-on-surface placeholder:text-on-surface-subtle focus:border-primary focus:outline-none"
                         >
                     </div>
 
-                    @if ($selectedStatus !== '' || $selectedYear !== '' || $search !== '')
-                        <a href="{{ route('alumni.index', ['locale' => $currentLocale]) }}"
-                           class="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-label-md text-on-surface-muted transition hover:border-terracotta hover:text-terracotta">
-                            {{ __('btn_reset') }}
-                        </a>
-                    @endif
+                    <button type="button"
+                            x-show="status !== '' || year !== '' || search.trim() !== ''"
+                            x-cloak
+                            @click="resetFilters()"
+                            class="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-label-md text-on-surface-muted transition hover:border-terracotta hover:text-terracotta cursor-pointer">
+                        {{ __('btn_reset') }}
+                    </button>
                 </form>
 
                 <div class="flex flex-wrap items-center gap-2" role="navigation" aria-label="{{ __('alumni_filter_status') }}">
                     <a href="{{ route('alumni.index', array_filter(['locale' => $currentLocale, 'tahun' => $selectedYear ?: null, 'q' => $search ?: null])) }}"
-                       class="rounded-full px-4 py-1.5 text-label-md transition-colors {{ $selectedStatus === '' ? 'bg-primary text-on-primary' : 'border border-border-subtle bg-surface-alabaster text-on-surface-muted hover:text-primary' }}">
+                       @click.prevent="setStatus('')"
+                       :class="status === '' ? 'bg-primary text-on-primary' : 'border border-border-subtle bg-surface-alabaster text-on-surface-muted hover:text-primary'"
+                       class="rounded-full px-4 py-1.5 text-label-md transition-colors">
                         {{ __('alumni_filter_all_status') }}
                     </a>
                     @foreach (['kuliah', 'kerja', 'wirausaha', 'pesantren'] as $statusKey)
                         <a href="{{ route('alumni.index', array_filter(['locale' => $currentLocale, 'status' => $statusKey, 'tahun' => $selectedYear ?: null, 'q' => $search ?: null])) }}"
-                           class="rounded-full px-4 py-1.5 text-label-md transition-colors {{ $selectedStatus === $statusKey ? 'bg-primary text-on-primary' : 'border border-border-subtle bg-surface-alabaster text-on-surface-muted hover:text-primary' }}">
+                           @click.prevent="setStatus('{{ $statusKey }}')"
+                           :class="status === '{{ $statusKey }}' ? 'bg-primary text-on-primary' : 'border border-border-subtle bg-surface-alabaster text-on-surface-muted hover:text-primary'"
+                           class="rounded-full px-4 py-1.5 text-label-md transition-colors">
                             {{ $statusLabels[$statusKey] }}
                         </a>
                     @endforeach
                 </div>
             </div>
 
-            {{-- 3-Column Alumni Profile Cards + Profile Modal --}}
-            <div x-data="{ selectedAlumni: null }" @keydown.escape.window="selectedAlumni = null">
-                <div class="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {{-- 5-Column Compact Alumni Profile Cards + Profile Modal --}}
+            <div>
+                <div id="alumni-results"
+                     :class="loading ? 'opacity-60 pointer-events-none' : 'opacity-100'"
+                     class="transition-opacity duration-150">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 items-stretch gap-3 sm:gap-4">
                     @forelse ($alumni as $person)
                         @php
                             $statusIcon = match ($person->current_status) {
@@ -266,9 +333,12 @@
                                 'has_photo' => (bool) $person->photo,
                                 'image_url' => $person->photo ? $person->image_url : null,
                                 'cohort' => __('alumni_cohort_prefix') . ' ' . $person->graduation_year,
+                                'status_key' => $person->current_status,
                                 'status_label' => $statusText,
                                 'status_icon' => $statusIcon,
                                 'education_level' => $person->education_level,
+                                'education_institution' => $person->education_institution,
+                                'education_major' => $person->education_major,
                                 'address' => $person->address,
                                 'major_or_role' => $person->major_or_role,
                                 'institution_name' => $person->institution_name,
@@ -281,54 +351,51 @@
                             tabindex="0"
                             @keydown.enter.prevent="selectedAlumni = @js($alumniPayload)"
                             @keydown.space.prevent="selectedAlumni = @js($alumniPayload)"
-                            class="group cursor-pointer flex h-full flex-col justify-between gap-5 rounded-2xl border border-border-subtle bg-white p-6 text-start shadow-xs transition hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                            <div class="flex flex-col gap-4">
-                                <div class="flex items-start justify-between gap-3">
+                            class="group cursor-pointer flex h-full flex-col justify-between gap-3 rounded-xl border border-border-subtle bg-white p-3.5 sm:p-4 text-start shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                            <div class="flex flex-col gap-2.5">
+                                <div class="flex items-start justify-between gap-2">
                                     @if ($person->photo)
                                         <img
                                             src="{{ $person->image_url }}"
                                             alt="{{ $person->full_name }}"
-                                            width="80"
-                                            height="80"
+                                            width="56"
+                                            height="56"
                                             loading="lazy"
                                             decoding="async"
-                                            class="h-20 w-20 shrink-0 rounded-t-full rounded-b-xl border-2 border-gold-accent/60 object-cover object-top"
+                                            class="h-14 w-14 shrink-0 rounded-t-full rounded-b-lg border-2 border-gold-accent/60 object-cover object-top"
                                         >
                                     @else
-                                        <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-t-full rounded-b-xl border-2 border-gold-accent/60 bg-primary/10 text-xl font-extrabold text-primary">
+                                        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-t-full rounded-b-lg border-2 border-gold-accent/60 bg-primary/10 text-base font-extrabold text-primary">
                                             {{ $initials }}
                                         </div>
                                     @endif
 
-                                    <span class="inline-flex shrink-0 rounded-full bg-primary-container px-3 py-1 text-xs font-bold text-on-primary-container tabular-nums">
-                                        {{ __('alumni_cohort_prefix') }} {{ $person->graduation_year }}
+                                    <span class="inline-flex shrink-0 rounded-full bg-primary-container px-2 py-0.5 text-[10px] font-bold text-on-primary-container tabular-nums">
+                                        {{ $person->graduation_year }}
                                     </span>
                                 </div>
 
-                                <div class="flex flex-col gap-1">
-                                    <h3 class="text-lg font-bold text-on-surface group-hover:text-primary transition-colors">{{ $person->full_name }}</h3>
+                                <div class="flex flex-col gap-0.5">
+                                    <h3 dir="auto" class="text-xs sm:text-sm font-bold leading-snug text-on-surface line-clamp-1 rtl:text-right group-hover:text-primary transition-colors">{{ $person->full_name }}</h3>
                                     @if ($person->major_or_role || $person->institution_name)
-                                        <p class="text-xs font-semibold leading-relaxed text-terracotta">
+                                        <p class="text-[11px] font-semibold leading-snug text-terracotta line-clamp-2">
                                             {{ collect([$person->major_or_role, $person->institution_name])->filter()->implode(' — ') }}
                                         </p>
                                     @endif
                                 </div>
 
                                 @if ($person->testimonial)
-                                    <blockquote class="text-sm leading-relaxed text-on-surface-muted line-clamp-3">
+                                    <blockquote class="text-[11px] leading-relaxed text-on-surface-muted line-clamp-2">
                                         &ldquo;{{ $person->testimonial }}&rdquo;
                                     </blockquote>
                                 @endif
                             </div>
 
-                            <div class="flex items-center justify-between gap-2 border-t border-border-subtle pt-3 text-xs font-semibold text-on-surface-muted">
-                                <div class="flex items-center gap-2">
-                                    <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">{{ $statusIcon }}</span>
-                                    <span>{{ $statusText }}</span>
-                                </div>
-                                <span class="inline-flex items-center gap-1 text-primary/80 group-hover:text-primary">
+                            <div class="flex items-center justify-between gap-1.5 border-t border-border-subtle/70 pt-2 text-[10px] font-semibold text-on-surface-muted">
+                                <span class="truncate">{{ $statusText }}</span>
+                                <span class="inline-flex items-center gap-0.5 text-primary/80 group-hover:text-primary shrink-0">
                                     <span>{{ __('btn_view_profile') }}</span>
-                                    <span class="material-symbols-outlined text-[14px] rtl:rotate-180">arrow_forward</span>
+                                    <span aria-hidden="true" class="rtl:rotate-180">&rarr;</span>
                                 </span>
                             </div>
                         </article>
@@ -340,81 +407,168 @@
                     @endforelse
                 </div>
 
+                @if ($alumni->hasPages())
+                    <div @click="handlePaginationClick($event)" class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-border-subtle/70 mt-6">
+                        <p class="text-xs font-medium text-on-surface-muted tabular-nums">
+                            {{ $currentLocale === 'en'
+                                ? "Showing {$alumni->firstItem()}–{$alumni->lastItem()} of {$alumni->total()}"
+                                : ($currentLocale === 'ar'
+                                    ? "عرض {$alumni->firstItem()}–{$alumni->lastItem()} من أصل {$alumni->total()}"
+                                    : "Menampilkan {$alumni->firstItem()}–{$alumni->lastItem()} dari {$alumni->total()} alumni") }}
+                        </p>
+
+                        <nav aria-label="Pagination" class="flex flex-wrap items-center justify-center gap-1.5">
+                            @if ($alumni->onFirstPage())
+                                <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface/60 text-on-surface-subtle/40">
+                                    <svg class="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                                </span>
+                            @else
+                                <a href="{{ $alumni->previousPageUrl() }}" rel="prev"
+                                   class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-on-surface-muted transition hover:border-primary hover:bg-primary-container hover:text-primary">
+                                    <svg class="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                                </a>
+                            @endif
+
+                            @foreach ($alumni->getUrlRange(1, $alumni->lastPage()) as $page => $url)
+                                @if ($page == $alumni->currentPage())
+                                    <span aria-current="page" class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-xs font-bold text-on-primary shadow-xs ring-1 ring-gold-accent/40 tabular-nums">
+                                        {{ $page }}
+                                    </span>
+                                @else
+                                    <a href="{{ $url }}" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-xs font-bold text-on-surface transition hover:border-primary hover:bg-primary-container hover:text-primary tabular-nums">
+                                        {{ $page }}
+                                    </a>
+                                @endif
+                            @endforeach
+
+                            @if ($alumni->hasMorePages())
+                                <a href="{{ $alumni->nextPageUrl() }}" rel="next"
+                                   class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-on-surface-muted transition hover:border-primary hover:bg-primary-container hover:text-primary">
+                                    <svg class="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                                </a>
+                            @else
+                                <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface/60 text-on-surface-subtle/40">
+                                    <svg class="h-4 w-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                                </span>
+                            @endif
+                        </nav>
+                    </div>
+                @endif
+                </div>
+
                 {{-- Alumni Profile Detail Modal --}}
                 <div x-show="selectedAlumni"
                      x-cloak
                      x-transition.opacity
-                     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+                     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
                      @click.self="selectedAlumni = null"
                      role="dialog"
                      aria-modal="true"
                      aria-labelledby="alumni-modal-title">
                     <div x-show="selectedAlumni"
                          x-transition.scale.95
-                         class="relative w-full max-w-lg rounded-2xl bg-surface border border-border-subtle shadow-2xl overflow-hidden text-start">
-                        <button type="button"
-                                @click="selectedAlumni = null"
-                                aria-label="{{ __('btn_close') }}"
-                                class="absolute top-3 end-3 z-10 w-9 h-9 rounded-full bg-surface/90 border border-border-subtle text-on-surface hover:bg-primary hover:text-on-primary flex items-center justify-center transition-colors">
-                            <span class="material-symbols-outlined text-[20px]">close</span>
-                        </button>
+                         class="relative w-full max-w-md rounded-2xl bg-surface border border-border-subtle shadow-2xl overflow-hidden text-start">
+                        {{-- Top Emerald Accent Banner --}}
+                        <div class="relative h-16 bg-gradient-to-r from-footer-forest via-primary to-primary krawangan-dark">
+                            <button type="button"
+                                    @click="selectedAlumni = null"
+                                    aria-label="{{ __('btn_close') }}"
+                                    class="absolute top-3 end-3 z-10 w-8 h-8 rounded-full bg-black/30 text-white hover:bg-black/50 flex items-center justify-center transition-colors cursor-pointer">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
 
                         <template x-if="selectedAlumni">
-                            <div class="p-6 sm:p-7 flex flex-col gap-5">
-                                <div class="flex items-start gap-4 pe-8">
+                            <div class="px-5 pb-5 sm:px-6 sm:pb-6 flex flex-col gap-4">
+                                {{-- Overlapping Avatar + Name & Badges --}}
+                                <div class="flex items-end gap-3.5 -mt-9">
                                     <template x-if="selectedAlumni.has_photo">
-                                        <img :src="selectedAlumni.image_url" :alt="selectedAlumni.full_name" class="h-20 w-20 shrink-0 rounded-t-full rounded-b-xl border-2 border-gold-accent/70 object-cover object-top">
+                                        <img :src="selectedAlumni.image_url" :alt="selectedAlumni.full_name" class="h-20 w-20 shrink-0 rounded-2xl border-4 border-surface shadow-md object-cover object-top bg-surface">
                                     </template>
                                     <template x-if="!selectedAlumni.has_photo">
-                                        <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-t-full rounded-b-xl border-2 border-gold-accent/70 bg-primary/10 text-xl font-extrabold text-primary" x-text="selectedAlumni.initials"></div>
+                                        <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-4 border-surface shadow-md bg-primary-container text-xl font-extrabold text-primary" x-text="selectedAlumni.initials"></div>
                                     </template>
 
-                                    <div class="flex flex-col gap-1.5">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="inline-flex rounded-full bg-primary-container px-2.5 py-0.5 text-[11px] font-bold text-on-primary-container tabular-nums" x-text="selectedAlumni.cohort"></span>
-                                            <span class="inline-flex items-center gap-1 rounded-full bg-surface-alabaster border border-border-subtle px-2.5 py-0.5 text-[11px] font-semibold text-on-surface-muted">
-                                                <span class="material-symbols-outlined text-[13px] text-primary" x-text="selectedAlumni.status_icon"></span>
-                                                <span x-text="selectedAlumni.status_label"></span>
-                                            </span>
-                                            <span x-show="selectedAlumni.education_level" class="inline-flex items-center gap-1 rounded-full bg-gold-accent/20 px-2.5 py-0.5 text-[11px] font-bold text-on-surface" x-text="selectedAlumni.education_level"></span>
+                                    <div class="flex flex-col gap-1.5 pb-0.5 min-w-0">
+                                        <h3 id="alumni-modal-title" dir="auto" class="text-base sm:text-lg font-extrabold text-on-surface leading-tight tracking-tight truncate rtl:text-right" x-text="selectedAlumni.full_name"></h3>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="inline-flex rounded-full bg-primary-container px-2.5 py-0.5 text-[10px] font-bold text-on-primary-container tabular-nums" x-text="selectedAlumni.cohort"></span>
+                                            <span class="inline-flex rounded-full bg-gold-accent/20 px-2.5 py-0.5 text-[10px] font-bold text-on-surface" x-text="selectedAlumni.status_label"></span>
                                         </div>
-                                        <h3 id="alumni-modal-title" class="text-headline-sm font-bold text-on-surface leading-snug" x-text="selectedAlumni.full_name"></h3>
                                     </div>
                                 </div>
 
-                                <div x-show="selectedAlumni.major_or_role || selectedAlumni.institution_name || selectedAlumni.address || selectedAlumni.education_level" class="rounded-xl bg-surface-alabaster border border-border-subtle p-4 space-y-2 text-body-md">
-                                    <div x-show="selectedAlumni.education_level" class="flex items-center gap-2 text-on-surface font-semibold">
-                                        <span class="material-symbols-outlined text-[18px] text-primary shrink-0">workspace_premium</span>
-                                        <span>{{ __('alumni_field_education') }}: <span class="text-primary" x-text="selectedAlumni.education_level"></span></span>
+                                {{-- Segmen 1: Pendidikan / Studi (tampil jika kuliah/pesantren atau punya jenjang pendidikan) --}}
+                                <template x-if="selectedAlumni.status_key === 'kuliah' || selectedAlumni.status_key === 'pesantren' || selectedAlumni.education_level">
+                                    <div class="rounded-xl bg-surface-alabaster border border-border-subtle overflow-hidden">
+                                        <div class="px-3.5 py-2 bg-primary-container/60 border-b border-border-subtle/70">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-primary"
+                                                  x-text="selectedAlumni.status_key === 'pesantren' ? '{{ $currentLocale === 'en' ? 'Pesantren Study' : ($currentLocale === 'ar' ? 'الدراسة المعهدية' : 'Pendidikan Pesantren') }}' : '{{ $currentLocale === 'en' ? 'Education' : ($currentLocale === 'ar' ? 'التعليم' : 'Pendidikan') }}'"></span>
+                                        </div>
+                                        <dl class="divide-y divide-border-subtle/60 text-xs">
+                                            <div x-show="selectedAlumni.education_level" class="flex items-start justify-between gap-4 px-3.5 py-2.5">
+                                                <dt class="text-on-surface-subtle font-medium shrink-0">{{ $currentLocale === 'en' ? 'Degree / Level' : ($currentLocale === 'ar' ? 'المرحلة الدراسية' : 'Jenjang') }}</dt>
+                                                <dd class="font-bold text-primary text-end" x-text="selectedAlumni.education_level"></dd>
+                                            </div>
+                                            <div x-show="selectedAlumni.education_institution || ((selectedAlumni.status_key === 'kuliah' || selectedAlumni.status_key === 'pesantren') && selectedAlumni.institution_name)" class="flex items-start justify-between gap-4 px-3.5 py-2.5">
+                                                <dt class="text-on-surface-subtle font-medium shrink-0">{{ $currentLocale === 'en' ? 'Campus / Institution' : ($currentLocale === 'ar' ? 'الجامعة / المعهد' : 'Kampus / Lembaga') }}</dt>
+                                                <dd class="font-semibold text-on-surface text-end" x-text="selectedAlumni.education_institution || selectedAlumni.institution_name"></dd>
+                                            </div>
+                                            <div x-show="selectedAlumni.education_major || ((selectedAlumni.status_key === 'kuliah' || selectedAlumni.status_key === 'pesantren') && selectedAlumni.major_or_role)" class="flex items-start justify-between gap-4 px-3.5 py-2.5">
+                                                <dt class="text-on-surface-subtle font-medium shrink-0">{{ $currentLocale === 'en' ? 'Major / Field' : ($currentLocale === 'ar' ? 'التخصص' : 'Jurusan / Bidang') }}</dt>
+                                                <dd class="font-medium text-on-surface-muted text-end" x-text="selectedAlumni.education_major || selectedAlumni.major_or_role"></dd>
+                                            </div>
+                                        </dl>
                                     </div>
-                                    <div x-show="selectedAlumni.institution_name" class="flex items-center gap-2 text-on-surface font-semibold">
-                                        <span class="material-symbols-outlined text-[18px] text-terracotta shrink-0">apartment</span>
-                                        <span x-text="selectedAlumni.institution_name"></span>
+                                </template>
+
+                                {{-- Segmen 2: Karier / Pekerjaan / Wirausaha (tampil jika kerja/bekerja/wirausaha) --}}
+                                <template x-if="selectedAlumni.status_key === 'kerja' || selectedAlumni.status_key === 'bekerja' || selectedAlumni.status_key === 'wirausaha'">
+                                    <div class="rounded-xl bg-surface-alabaster border border-border-subtle overflow-hidden">
+                                        <div class="px-3.5 py-2 bg-terracotta-soft/80 border-b border-border-subtle/70">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta"
+                                                  x-text="selectedAlumni.status_key === 'wirausaha' ? '{{ $currentLocale === 'en' ? 'Entrepreneurship' : ($currentLocale === 'ar' ? 'ريادة الأعمال' : 'Wirausaha') }}' : '{{ $currentLocale === 'en' ? 'Career / Work' : ($currentLocale === 'ar' ? 'المسيرة المهنية' : 'Pekerjaan') }}'"></span>
+                                        </div>
+                                        <dl class="divide-y divide-border-subtle/60 text-xs">
+                                            <div x-show="selectedAlumni.institution_name" class="flex items-start justify-between gap-4 px-3.5 py-2.5">
+                                                <dt class="text-on-surface-subtle font-medium shrink-0">{{ $currentLocale === 'en' ? 'Company / Business' : ($currentLocale === 'ar' ? 'جهة العمل' : 'Instansi / Usaha') }}</dt>
+                                                <dd class="font-semibold text-on-surface text-end" x-text="selectedAlumni.institution_name"></dd>
+                                            </div>
+                                            <div x-show="selectedAlumni.major_or_role" class="flex items-start justify-between gap-4 px-3.5 py-2.5">
+                                                <dt class="text-on-surface-subtle font-medium shrink-0">{{ $currentLocale === 'en' ? 'Position / Role' : ($currentLocale === 'ar' ? 'المنصب' : 'Jabatan / Bidang') }}</dt>
+                                                <dd class="font-medium text-on-surface-muted text-end" x-text="selectedAlumni.major_or_role"></dd>
+                                            </div>
+                                        </dl>
                                     </div>
-                                    <div x-show="selectedAlumni.major_or_role" class="flex items-center gap-2 text-on-surface-muted">
-                                        <span class="material-symbols-outlined text-[18px] text-primary shrink-0">work_outline</span>
-                                        <span x-text="selectedAlumni.major_or_role"></span>
-                                    </div>
-                                    <div x-show="selectedAlumni.address" class="flex items-center gap-2 text-on-surface-muted">
-                                        <span class="material-symbols-outlined text-[18px] text-terracotta shrink-0">location_on</span>
-                                        <span x-text="selectedAlumni.address"></span>
-                                    </div>
+                                </template>
+
+                                {{-- Segmen 3: Domisili (jika tersedia) --}}
+                                <div x-show="selectedAlumni.address"
+                                     class="flex items-center justify-between gap-4 rounded-xl bg-surface-alabaster border border-border-subtle px-3.5 py-2.5 text-xs">
+                                    <span class="text-on-surface-subtle font-medium shrink-0">{{ $currentLocale === 'en' ? 'Domicile' : ($currentLocale === 'ar' ? 'السكن' : 'Domisili') }}</span>
+                                    <span class="font-medium text-on-surface-muted text-end" x-text="selectedAlumni.address"></span>
                                 </div>
 
-                                <blockquote x-show="selectedAlumni.testimonial" class="rounded-xl bg-surface-alabaster border-s-4 border-gold-accent px-4 py-3 text-body-md italic text-on-surface-muted leading-relaxed">
+                                {{-- Testimonial --}}
+                                <blockquote x-show="selectedAlumni.testimonial"
+                                            class="rounded-xl bg-surface-alabaster border-s-4 border-gold-accent px-4 py-3 text-xs sm:text-sm italic text-on-surface-muted leading-relaxed">
                                     &ldquo;<span x-text="selectedAlumni.testimonial"></span>&rdquo;
                                 </blockquote>
+
+                                <div class="flex justify-end pt-1">
+                                    <button type="button"
+                                            @click="selectedAlumni = null"
+                                            class="rounded-lg border border-border-subtle px-4 py-1.5 text-xs font-semibold text-on-surface-muted hover:text-on-surface cursor-pointer">
+                                        {{ __('btn_close') }}
+                                    </button>
+                                </div>
                             </div>
                         </template>
                     </div>
                 </div>
             </div>
-
-            @if ($alumni->hasPages())
-                <div class="flex justify-center pt-2">
-                    {{ $alumni->links() }}
-                </div>
-            @endif
         </div>
     </section>
 
@@ -450,7 +604,38 @@
                     action="{{ route('alumni.store', ['locale' => $currentLocale]) }}"
                     method="POST"
                     enctype="multipart/form-data"
-                    x-data="{ fileName: '' }"
+                    x-data="{
+                        fileName: '',
+                        status: @js(old('current_status', 'kuliah')),
+                        educations: [{ level: '', institution: '', major: '' }],
+                        addEducation() {
+                            if (this.educations.length < 4) {
+                                this.educations.push({ level: '', institution: '', major: '' });
+                            }
+                        },
+                        removeEducation(idx) {
+                            if (this.educations.length > 1) {
+                                this.educations.splice(idx, 1);
+                            } else {
+                                this.educations[0] = { level: '', institution: '', major: '' };
+                            }
+                        },
+                        get compiledEducationLevel() {
+                            return [...new Set(this.educations.map(e => e.level.trim()).filter(Boolean))].join(', ');
+                        },
+                        get compiledEducationInstitution() {
+                            const filled = this.educations.filter(e => e.level.trim() && e.institution.trim());
+                            if (filled.length === 0) return '';
+                            if (filled.length === 1) return filled[0].institution.trim();
+                            return filled.map(e => e.level.trim() + ': ' + e.institution.trim()).join(' | ');
+                        },
+                        get compiledEducationMajor() {
+                            const filled = this.educations.filter(e => e.level.trim() && e.major.trim());
+                            if (filled.length === 0) return '';
+                            if (filled.length === 1) return filled[0].major.trim();
+                            return filled.map(e => e.level.trim() + ': ' + e.major.trim()).join(' | ');
+                        }
+                    }"
                     class="flex flex-col gap-6 p-6 text-start lg:p-8"
                 >
                     @csrf
@@ -498,36 +683,39 @@
                             >
                         </div>
 
-                        {{-- Graduation Year --}}
+                        {{-- Graduation Year (Typeable Input) --}}
                         <div class="flex flex-col gap-2">
                             <label for="graduation_year" class="text-sm font-semibold text-slate-800">
                                 {{ __('alumni_field_year') }} <span class="text-red-600">*</span>
                             </label>
-                            <select
+                            <input
+                                type="number"
                                 id="graduation_year"
                                 name="graduation_year"
+                                value="{{ old('graduation_year') }}"
+                                min="2014"
+                                max="{{ date('Y') }}"
+                                inputmode="numeric"
+                                placeholder="Contoh: {{ date('Y') }}"
                                 required
-                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
-                                <option value="">{{ __('alumni_placeholder_year') }}</option>
-                                @foreach ($formYears as $yr)
-                                    <option value="{{ $yr }}" @selected((string) old('graduation_year') === (string) $yr)>{{ $yr }}</option>
-                                @endforeach
-                            </select>
                         </div>
 
-                        {{-- Phone / WhatsApp --}}
+                        {{-- Phone / WhatsApp (Required) --}}
                         <div class="flex flex-col gap-2">
                             <label for="phone" class="text-sm font-semibold text-slate-800">
-                                {{ __('alumni_field_phone') }}
+                                {{ __('alumni_field_phone') }} <span class="text-red-600">*</span>
                             </label>
                             <input
                                 type="tel"
                                 id="phone"
                                 name="phone"
                                 value="{{ old('phone') }}"
+                                required
                                 maxlength="30"
-                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                placeholder="Contoh: 081234567890"
+                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
                         </div>
 
@@ -546,18 +734,20 @@
                             >
                         </div>
 
-                        {{-- Address --}}
+                        {{-- Address (Required) --}}
                         <div class="flex flex-col gap-2 md:col-span-2">
                             <label for="address" class="text-sm font-semibold text-slate-800">
-                                {{ __('alumni_field_address') }}
+                                {{ __('alumni_field_address') }} <span class="text-red-600">*</span>
                             </label>
                             <input
                                 type="text"
                                 id="address"
                                 name="address"
                                 value="{{ old('address') }}"
+                                required
                                 maxlength="255"
-                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                placeholder="Contoh: Kec. Palengaan, Kab. Pamekasan, Jawa Timur"
+                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
                         </div>
 
@@ -579,6 +769,7 @@
                                             type="radio"
                                             name="current_status"
                                             value="{{ $val }}"
+                                            x-model="status"
                                             @checked(old('current_status', 'kuliah') === $val)
                                             class="peer sr-only"
                                         >
@@ -590,27 +781,74 @@
                             </div>
                         </div>
 
-                        {{-- Education Level --}}
-                        <div class="flex flex-col gap-2 md:col-span-2">
-                            <label for="education_level" class="text-sm font-semibold text-slate-800">
-                                {{ __('alumni_field_education') }}
-                            </label>
-                            <select
-                                id="education_level"
-                                name="education_level"
-                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
-                            >
-                                <option value="">{{ __('alumni_placeholder_education') }}</option>
-                                @foreach (['S1' => 'S1 (Sarjana)', 'S2' => 'S2 (Magister)', 'S3' => 'S3 (Doktor)', 'D3/D4' => 'D3 / D4 (Vokasi)', "Ma'had Aly / Pesantren" => "Ma'had Aly / Pesantren", 'SMA / Sederajat' => 'SMA / Sederajat'] as $lvlKey => $lvlLabel)
-                                    <option value="{{ $lvlKey }}" @selected(old('education_level') === $lvlKey)>{{ $lvlLabel }}</option>
-                                @endforeach
-                            </select>
+                        {{-- Multi-Entry Education History (S1, S2, S3, etc.) --}}
+                        <div class="flex flex-col gap-3 md:col-span-2 rounded-xl border border-border-subtle bg-surface-alabaster/70 p-4">
+                            <input type="hidden" name="education_level" :value="compiledEducationLevel">
+                            <input type="hidden" name="education_institution" :value="compiledEducationInstitution">
+                            <input type="hidden" name="education_major" :value="compiledEducationMajor">
+
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-sm font-semibold text-slate-800">
+                                    <span x-show="status === 'kuliah' || status === 'pesantren'">{{ $currentLocale === 'en' ? 'Education History (Add S1 / S2 / S3)' : ($currentLocale === 'ar' ? 'المؤهلات الدراسية (بكالوريوس / ماجستير / دكتوراه)' : 'Jenjang Pendidikan yang Ditempuh (Bisa tambah S1, S2, S3)') }}</span>
+                                    <span x-show="status !== 'kuliah' && status !== 'pesantren'" x-cloak>{{ $currentLocale === 'en' ? 'Higher Education History (Optional — add S1 / S2 / S3)' : ($currentLocale === 'ar' ? 'المؤهلات الجامعية السابقة (اختياري)' : 'Riwayat Pendidikan Lanjutan (Opsional — bisa tambah S1, S2, S3)') }}</span>
+                                </span>
+                                <button type="button"
+                                        @click="addEducation()"
+                                        x-show="educations.length < 4"
+                                        class="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary-container px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-white cursor-pointer">
+                                    <span>+ {{ $currentLocale === 'en' ? 'Add Degree' : ($currentLocale === 'ar' ? 'إضافة مرحلة' : 'Tambah Jenjang') }}</span>
+                                </button>
+                            </div>
+
+                            <div class="flex flex-col gap-2.5">
+                                <template x-for="(edu, idx) in educations" :key="'edu-' + idx">
+                                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center rounded-xl border border-border-subtle bg-white p-3">
+                                        <div class="sm:col-span-3">
+                                            <select x-model="edu.level"
+                                                    aria-label="Jenjang Pendidikan"
+                                                    class="w-full rounded-lg border border-border-subtle bg-surface-alabaster px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-primary focus:bg-white focus:outline-none">
+                                                <option value="">{{ $currentLocale === 'en' ? '— Select Degree —' : ($currentLocale === 'ar' ? '— اختر المرحلة —' : '— Pilih Jenjang —') }}</option>
+                                                @foreach (['S1' => 'S1 (Sarjana)', 'S2' => 'S2 (Magister)', 'S3' => 'S3 (Doktor)', 'D3/D4' => 'D3 / D4 (Vokasi)', "Ma'had Aly / Pesantren" => "Ma'had Aly / Pesantren"] as $lvlKey => $lvlLabel)
+                                                    <option value="{{ $lvlKey }}">{{ $lvlLabel }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="sm:col-span-4">
+                                            <input type="text"
+                                                   x-model="edu.institution"
+                                                   maxlength="150"
+                                                   placeholder="{{ $currentLocale === 'en' ? 'Campus / University' : ($currentLocale === 'ar' ? 'اسم الجامعة / المعهد' : 'Kampus / Universitas') }}"
+                                                   class="w-full rounded-lg border border-border-subtle bg-surface-alabaster px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none">
+                                        </div>
+                                        <div class="sm:col-span-4">
+                                            <input type="text"
+                                                   x-model="edu.major"
+                                                   maxlength="150"
+                                                   placeholder="{{ $currentLocale === 'en' ? 'Major / Study Program' : ($currentLocale === 'ar' ? 'التخصص' : 'Jurusan / Program Studi') }}"
+                                                   class="w-full rounded-lg border border-border-subtle bg-surface-alabaster px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none">
+                                        </div>
+                                        <div class="sm:col-span-1 flex justify-end">
+                                            <button type="button"
+                                                    @click="removeEducation(idx)"
+                                                    title="Hapus baris"
+                                                    aria-label="Hapus jenjang"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle text-slate-400 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 cursor-pointer">
+                                                &times;
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
                         </div>
 
-                        {{-- Institution Name --}}
+                        {{-- Institution Name (Dynamic Label & Placeholder) --}}
                         <div class="flex flex-col gap-2">
                             <label for="institution_name" class="text-sm font-semibold text-slate-800">
-                                {{ __('alumni_field_institution') }}
+                                <span x-show="status === 'kuliah'">{{ $currentLocale === 'en' ? 'University / Campus Name' : ($currentLocale === 'ar' ? 'اسم الجامعة / الكلية' : 'Nama Kampus / Universitas') }}</span>
+                                <span x-show="status === 'pesantren'" x-cloak>{{ $currentLocale === 'en' ? 'Pesantren / Ma’had Aly Name' : ($currentLocale === 'ar' ? 'اسم المعهد' : 'Nama Pesantren / Ma’had Aly') }}</span>
+                                <span x-show="status === 'kerja'" x-cloak>{{ $currentLocale === 'en' ? 'Company / Institution Name' : ($currentLocale === 'ar' ? 'اسم الشركة / المؤسسة' : 'Nama Perusahaan / Instansi') }}</span>
+                                <span x-show="status === 'wirausaha'" x-cloak>{{ $currentLocale === 'en' ? 'Business / Brand Name' : ($currentLocale === 'ar' ? 'اسم المشروع / العمل الحر' : 'Nama Usaha / Brand') }}</span>
+                                <span x-show="status === 'lainnya'" x-cloak>{{ __('alumni_field_institution') }}</span>
                             </label>
                             <input
                                 type="text"
@@ -618,14 +856,19 @@
                                 name="institution_name"
                                 value="{{ old('institution_name') }}"
                                 maxlength="150"
-                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                :placeholder="status === 'kuliah' ? 'Contoh: Universitas Airlangga, Surabaya' : (status === 'kerja' ? 'Contoh: PT Telkom Indonesia / RSUD Pamekasan' : (status === 'wirausaha' ? 'Contoh: Barokah Agro Madura' : (status === 'pesantren' ? 'Contoh: Ma\'had Aly Banyuanyar' : '')))"
+                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
                         </div>
 
-                        {{-- Major or Role --}}
+                        {{-- Major or Role (Dynamic Label & Placeholder) --}}
                         <div class="flex flex-col gap-2">
                             <label for="major_or_role" class="text-sm font-semibold text-slate-800">
-                                {{ __('alumni_field_role') }}
+                                <span x-show="status === 'kuliah'">{{ $currentLocale === 'en' ? 'Major / Study Program' : ($currentLocale === 'ar' ? 'التخصص الدراسي' : 'Jurusan / Program Studi') }}</span>
+                                <span x-show="status === 'pesantren'" x-cloak>{{ $currentLocale === 'en' ? 'Field of Study' : ($currentLocale === 'ar' ? 'مجال الدراسة' : 'Bidang Kajian / Konsentrasi') }}</span>
+                                <span x-show="status === 'kerja'" x-cloak>{{ $currentLocale === 'en' ? 'Position / Job Title' : ($currentLocale === 'ar' ? 'المسمى الوظيفي' : 'Jabatan / Posisi') }}</span>
+                                <span x-show="status === 'wirausaha'" x-cloak>{{ $currentLocale === 'en' ? 'Business Sector / Role' : ($currentLocale === 'ar' ? 'مجال العمل الحر' : 'Bidang Usaha / Peran') }}</span>
+                                <span x-show="status === 'lainnya'" x-cloak>{{ __('alumni_field_role') }}</span>
                             </label>
                             <input
                                 type="text"
@@ -633,7 +876,8 @@
                                 name="major_or_role"
                                 value="{{ old('major_or_role') }}"
                                 maxlength="150"
-                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                :placeholder="status === 'kuliah' ? 'Contoh: Teknik Informatika / Hukum Islam' : (status === 'kerja' ? 'Contoh: Software Engineer / Guru / Analis' : (status === 'wirausaha' ? 'Contoh: Founder & Pemilik Usaha' : ''))"
+                                class="w-full rounded-xl border border-border-subtle bg-surface-alabaster px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
                         </div>
 

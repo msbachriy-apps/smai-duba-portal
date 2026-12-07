@@ -3,8 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @php
+        $loginMeta = \Illuminate\Support\Facades\Cache::remember('public.profile.identitas', 3600, function () {
+            return \App\Models\SchoolProfile::where('key', 'identitas')->first()?->meta ?? [];
+        });
+        $loginMeta = is_array($loginMeta) ? $loginMeta : [];
+        $loginLogoUrl = !empty($loginMeta['logo_path']) ? asset('storage/' . $loginMeta['logo_path']) : asset('images/logo-smai.png');
+    @endphp
     <title>Masuk SIMS Admin | SMA Al-Itsbatiyah DUBA</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-smai.png') }}">
+    <link rel="icon" type="image/png" href="{{ $loginLogoUrl }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,7 +24,7 @@
             <div class="h-1 bg-gradient-to-r from-[#1B5E20] via-[#C9A227] to-[#1B5E20]"></div>
 
             <div class="px-6 pt-6 pb-5 text-center border-b border-gray-100">
-                <img src="{{ asset('images/logo-smai.png') }}" alt="Logo SMA Al-Itsbatiyah" class="w-14 h-14 mx-auto object-contain mb-3">
+                <img src="{{ $loginLogoUrl }}" alt="Logo SMA Al-Itsbatiyah" class="w-14 h-14 mx-auto object-contain mb-3">
                 <h1 class="text-lg font-bold text-gray-900 tracking-tight">SIMS SMA Al-Itsbatiyah</h1>
                 <p class="text-xs text-gray-500 mt-1">Darul Ulum Banyuanyar &bull; Portal Admin</p>
             </div>
