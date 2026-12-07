@@ -10,6 +10,17 @@ use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/cek-storage', function () {
+    $path = storage_path('app/public/seeders');
+
+    return response()->json([
+        'base_path' => base_path(),
+        'seeders_dir' => $path,
+        'dir_exists' => is_dir($path),
+        'files' => is_dir($path) ? scandir($path) : [],
+    ]);
+});
+
 Route::get('/storage/{path}', function (string $path) {
     $basePath = realpath(storage_path('app/public'));
     $fullPath = realpath(storage_path('app/public/'.ltrim($path, '/')));
