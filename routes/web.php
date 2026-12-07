@@ -11,11 +11,14 @@ use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/storage/{path}', function (string $path) {
-    if (! Storage::disk('public')->exists($path)) {
+    $basePath = realpath(storage_path('app/public'));
+    $fullPath = realpath(storage_path('app/public/'.ltrim($path, '/')));
+
+    if ($basePath === false || $fullPath === false || ! str_starts_with($fullPath, $basePath.DIRECTORY_SEPARATOR) || ! is_file($fullPath)) {
         abort(404);
     }
 
-    return Storage::disk('public')->response($path);
+    return response()->file($fullPath);
 })->where('path', '.*');
 Route::redirect('/', '/id');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
