@@ -10,7 +10,7 @@
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/spatie/laravel-translatable.svg?style=flat-square)](https://packagist.org/packages/spatie/laravel-translatable)
 [![MIT Licensed](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
-![GitHub Workflow Status](https://github.com/spatie/laravel-translatable/actions/workflows/run-tests.yml/badge.svg)
+![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/spatie/laravel-translatable/run-tests.yml)
 [![Total Downloads](https://img.shields.io/packagist/dt/spatie/laravel-translatable.svg?style=flat-square)](https://packagist.org/packages/spatie/laravel-translatable)
     
 </div>
@@ -101,24 +101,6 @@ NewsItem::query()->whereJsonContainsLocale('name', 'en', 'Name in%', 'like')->ge
 // Returns all news items that has name in English or Dutch with value like `Name in...` 
 NewsItem::query()->whereJsonContainsLocales('name', ['en', 'nl'], 'Name in%', 'like')->get();
 ```
-
-To search translated values case-insensitively, use `whereTranslationLike`. It matches a partial value in one or more columns across the given locales:
-
-```php
-// Returns all news items with `news` in the English or Dutch name or body
-NewsItem::query()->whereTranslationLike(['name', 'body'], 'news', ['en', 'nl'])->get();
-```
-
-When no locales are passed, the locales set via `Translatable::locales()` are used, falling back to the current locale:
-
-```php
-// in a service provider
-Translatable::locales(['en', 'nl']);
-
-NewsItem::query()->whereTranslationLike('name', 'news')->get();
-```
-
-Explicit empty columns or locales arrays match no records. Unicode case conversion depends on the database; SQLite's built-in case conversion is ASCII-only. `%` and `_` in the search value remain SQL wildcards. See the [querying translations documentation](https://spatie.be/docs/laravel-translatable/v6/basic-usage/querying-translations) for details.
 
 ## Support us
 

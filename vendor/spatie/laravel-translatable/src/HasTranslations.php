@@ -396,11 +396,11 @@ trait HasTranslations
 
     public function locales(): array
     {
-        return array_values(array_unique(
+        return array_unique(
             array_reduce($this->getTranslatableAttributes(), function ($result, $item) {
                 return array_merge($result, $this->getTranslatedLocales($item));
             }, [])
-        ));
+        );
     }
 
     public function scopeWhereLocale(Builder $query, string $column, string $locale): void
@@ -427,33 +427,6 @@ trait HasTranslations
         $query->where(function (Builder $query) use ($column, $locales, $value, $operand) {
             foreach ($locales as $locale) {
                 $query->orWhere("{$column}->{$locale}", $operand, $value);
-            }
-        });
-    }
-
-    public function scopeWhereTranslationLike(Builder $query, string|array $columns, string $search, ?array $locales = null): void
-    {
-        $locales ??= app(Translatable::class)->locales ?: [$this->getLocale()];
-
-        if ($columns === [] || $locales === []) {
-            $query->whereRaw('1 = 0');
-
-            return;
-        }
-
-        $search = '%'.$search.'%';
-
-        $query->where(function (Builder $query) use ($columns, $locales, $search) {
-            foreach ((array) $columns as $column) {
-                foreach ($locales as $locale) {
-                    $query->orWhere(function (Builder $query) use ($column, $locale, $search) {
-                        $selector = "{$column}->{$locale}";
-                        $path = $query->getGrammar()->wrap($selector);
-
-                        $query->whereNotNull($selector)
-                            ->whereRaw("lower({$path}) like lower(?)", [$search]);
-                    });
-                }
             }
         });
     }

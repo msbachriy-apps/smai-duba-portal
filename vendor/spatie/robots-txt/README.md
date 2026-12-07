@@ -9,15 +9,13 @@ Determine if a page may be crawled from robots.txt, robots meta tags and robot h
 
 ## Support us
 
-[<img src="https://spatie.be/github-ad-image/robots-txt.jpg" width="419px" />](https://spatie.be/github-ad-click/robots-txt)
+[<img src="https://github-ads.s3.eu-central-1.amazonaws.com/robots-txt.jpg?t=1" width="419px" />](https://spatie.be/github-ad-click/robots-txt)
 
 We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
 
 We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
 
 ## Installation
-
-Requires PHP 8.4.1 or higher. PHP 8.1, 8.2, 8.3, and 8.4.0 are no longer supported.
 
 You can install the package via composer:
 
@@ -62,13 +60,6 @@ $robots = Spatie\Robots\Robots::create()
 ```
 
 ### Testing
-
-The test suite uses PHPUnit 13. Start the local HTTP test server in a separate terminal before running the tests:
-
-```bash
-npm install --prefix tests/server
-node tests/server/server.js
-```
 
 ``` bash
 composer test
