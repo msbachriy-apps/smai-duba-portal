@@ -128,6 +128,7 @@
         </div>
     </section>
 
+    <div x-data="{ selected: null }">
     {{-- 3. Featured Highlight: Hall of Fame / Sorotan Prestasi Terbaik (on #FAFAF8) --}}
     @if ($hallOfFame->isNotEmpty())
         <section id="prestasi-unggulan" class="bg-surface-alabaster py-section-md lg:py-section-lg border-y border-border-subtle">
@@ -145,15 +146,31 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
                     @foreach ($hallOfFame->take(2) as $index => $item)
-                        <article class="h-full rounded-2xl bg-surface border border-border-subtle p-6 flex flex-col sm:flex-row gap-6 items-center shadow-sm text-start">
+                        @php
+                            $hofPayload = [
+                                'title' => $item->title,
+                                'student' => $item->student_name . ' (' . $item->student_class . ')',
+                                'rank' => $item->localized_rank,
+                                'level' => __('level_' . $item->level),
+                                'category' => __('cat_' . $item->category),
+                                'year' => $item->year,
+                                'description' => $item->description,
+                                'image_url' => $item->image_url,
+                            ];
+                        @endphp
+                        <article @click="selected = @js($hofPayload)"
+                                 role="button"
+                                 tabindex="0"
+                                 @keydown.enter.prevent="selected = @js($hofPayload)"
+                                 class="group cursor-pointer h-full rounded-2xl bg-surface border border-border-subtle p-6 flex flex-col sm:flex-row gap-6 items-center shadow-sm text-start transition hover:border-primary/50 hover:shadow-md">
                             <div class="w-full sm:w-52 shrink-0 rounded-t-full rounded-b-2xl overflow-hidden border-2 {{ $index === 0 ? 'border-gold-accent/60' : 'border-terracotta/60' }}">
-                                <img src="{{ $item->image_url }}" alt="{{ $item->title }}" loading="lazy" decoding="async" class="w-full h-56 object-cover">
+                                <img src="{{ $item->image_url }}" alt="{{ $item->title }}" loading="lazy" decoding="async" class="w-full h-56 object-cover transition-transform duration-300 group-hover:scale-105">
                             </div>
                             <div class="flex flex-col gap-3">
                                 <span class="inline-flex self-start px-3 py-1 rounded-full {{ $index === 0 ? 'bg-gold-accent text-on-surface' : 'bg-terracotta text-on-terracotta' }} text-label-md">
                                     {{ $item->localized_rank }} {{ __('ach_level_word') }} {{ __('level_' . $item->level) }} &bull; {{ __('cat_' . $item->category) }}
                                 </span>
-                                <h3 class="text-title-lg text-on-surface">{{ $item->title }}</h3>
+                                <h3 class="text-title-lg text-on-surface group-hover:text-primary transition-colors">{{ $item->title }}</h3>
                                 <p class="text-body-md text-on-surface-muted text-pretty">
                                     <strong>{{ $item->student_name }} ({{ $item->student_class }})</strong> &bull; {{ $item->year }} &mdash; {{ $item->description }}
                                 </p>
@@ -230,15 +247,29 @@
                             default => 'bg-terracotta text-on-terracotta',
                         };
                         $isNonAkademik = $achievement->category === 'non_akademik';
+                        $achPayload = [
+                            'title' => $achievement->title,
+                            'student' => $achievement->student_name . ' (' . $achievement->student_class . ')',
+                            'rank' => $achievement->localized_rank,
+                            'level' => __('level_' . $achievement->level),
+                            'category' => __('cat_' . $achievement->category),
+                            'year' => $achievement->year,
+                            'description' => $achievement->description,
+                            'image_url' => $achievement->image_url,
+                        ];
                     @endphp
                     <article x-show="(category === 'all' || category === '{{ $achievement->category }}') &&
                                       (level === 'all' || level === '{{ $achievement->level }}') &&
                                       (year === 'all' || year === '{{ $achievement->year }}') &&
                                       (search === '' || '{{ strtolower($achievement->title . ' ' . $achievement->student_name) }}'.includes(search.toLowerCase()))"
                              x-transition
-                             class="h-full rounded-2xl bg-surface border border-border-subtle overflow-hidden shadow-sm flex flex-col text-start">
-                        <div class="relative">
-                            <img src="{{ $achievement->image_url }}" alt="{{ $achievement->title }}" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover">
+                             @click="selected = @js($achPayload)"
+                             role="button"
+                             tabindex="0"
+                             @keydown.enter.prevent="selected = @js($achPayload)"
+                             class="group cursor-pointer h-full rounded-2xl bg-surface border border-border-subtle overflow-hidden shadow-sm flex flex-col text-start transition hover:border-primary/50 hover:shadow-md">
+                        <div class="relative overflow-hidden">
+                            <img src="{{ $achievement->image_url }}" alt="{{ $achievement->title }}" loading="lazy" decoding="async" class="w-full aspect-[16/10] object-cover transition-transform duration-300 group-hover:scale-105">
                             <span class="absolute top-3 end-3 px-3 py-1 rounded-full text-label-md shadow-sm {{ $levelBadge }}">
                                 {{ __('level_' . $achievement->level) }}
                             </span>
@@ -251,7 +282,7 @@
                                     </span>
                                     <span class="text-label-md text-on-surface-subtle tabular-nums">{{ $achievement->year }}</span>
                                 </div>
-                                <h3 class="text-title-md text-on-surface">{{ $achievement->title }}</h3>
+                                <h3 class="text-title-md text-on-surface group-hover:text-primary transition-colors">{{ $achievement->title }}</h3>
                             </div>
                             <div class="pt-3 border-t border-border-subtle flex items-center justify-between">
                                 <span class="text-body-md text-on-surface-muted">{{ $achievement->student_name }} &bull; {{ $achievement->student_class }}</span>
@@ -263,4 +294,35 @@
             </div>
         </div>
     </section>
+
+    {{-- Modal Detail Prestasi --}}
+    <div x-show="selected"
+         x-cloak
+         x-transition.opacity
+         @keydown.escape.window="selected = null"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+        <div @click.outside="selected = null"
+             class="w-full max-w-lg overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-xl text-start">
+            <template x-if="selected">
+                <div>
+                    <img :src="selected.image_url" :alt="selected.title" class="aspect-video w-full object-cover">
+                    <div class="p-6 flex flex-col gap-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-gold-accent text-on-surface text-label-md" x-text="selected.rank + ' • ' + selected.level"></span>
+                            <span class="text-label-md text-on-surface-subtle tabular-nums" x-text="selected.category + ' • ' + selected.year"></span>
+                        </div>
+                        <h3 class="text-title-lg text-on-surface" x-text="selected.title"></h3>
+                        <p class="text-label-md text-primary" x-text="selected.student"></p>
+                        <p class="text-body-md text-on-surface-muted leading-relaxed" x-text="selected.description"></p>
+                        <div class="pt-3 border-t border-border-subtle flex items-center justify-end">
+                            <button type="button" @click="selected = null" class="rounded-lg border border-border-subtle px-4 py-2 text-label-md text-on-surface-muted hover:text-on-surface">
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+    </div>
 @endsection

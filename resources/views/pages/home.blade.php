@@ -81,18 +81,19 @@
         </svg>
 
         <div class="relative z-10 max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl w-full">
-            <div class="max-w-2xl flex flex-col items-start gap-4 lg:gap-5 text-start">
-                <div class="space-y-2 sm:space-y-2.5">
-                    <p class="text-xs sm:text-sm font-bold uppercase tracking-[0.08em] sm:tracking-[0.12em] text-gold-accent leading-snug">
+            <div class="max-w-2xl flex flex-col items-start {{ $currentLocale === 'ar' ? 'gap-4 lg:gap-5 py-1' : 'gap-4 lg:gap-5' }} text-start">
+                <div class="{{ $currentLocale === 'ar' ? 'space-y-3 sm:space-y-3.5' : 'space-y-2 sm:space-y-2.5' }}">
+                    <p @if ($currentLocale === 'ar') style="font-family: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', sans-serif;" @endif
+                       class="{{ $currentLocale === 'ar' ? 'text-sm sm:text-base md:text-lg font-medium tracking-normal leading-relaxed' : 'text-xs sm:text-sm font-bold uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug' }} text-gold-accent">
                         {{ __('hero_badge') }}
                     </p>
 
-                    <h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] font-bold leading-[1.18] tracking-tight text-on-footer text-balance">
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl {{ $currentLocale === 'ar' ? 'lg:text-[38px] leading-[1.45] tracking-normal' : 'lg:text-[40px] leading-[1.18] tracking-tight' }} font-bold text-on-footer text-balance">
                         {{ $heroTitleText }}
                     </h1>
                 </div>
 
-                <p class="text-body-lg text-on-footer-muted max-w-prose text-pretty">
+                <p class="{{ $currentLocale === 'ar' ? 'text-base sm:text-lg leading-relaxed' : 'text-body-lg' }} text-on-footer-muted max-w-prose text-pretty">
                     {{ $heroSubtitleText }}
                 </p>
 

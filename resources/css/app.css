@@ -100,6 +100,7 @@
     }
 
     html[dir="rtl"] body {
+        font-family: var(--font-arabic);
         line-height: 1.75;
         font-size: 1.03125rem;
     }
