@@ -3,6 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <meta name="theme-color" content="#1B5E20">
     <title>@yield('title', __('school_name') . ' — ' . __('school_subtitle'))</title>
     <meta name="description" content="@yield('meta_description', __('hero_subtitle'))">
     <link rel="canonical" href="@yield('canonical', url()->current())">

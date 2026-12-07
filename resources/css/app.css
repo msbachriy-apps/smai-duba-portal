@@ -90,12 +90,16 @@
 }
 
 @layer base {
+    :root,
     html {
+        color-scheme: light only;
         font-size: 100%;
         overflow-x: clip;
     }
 
     body {
+        background-color: var(--color-surface);
+        color: var(--color-on-surface);
         overflow-x: clip;
     }
 
