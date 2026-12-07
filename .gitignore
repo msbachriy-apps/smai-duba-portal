@@ -20,7 +20,8 @@
 /public/fonts/filament
 /public/hot
 /public/js/filament
-/public/storage
+/public/storage/*
+!/public/storage/seeders/
 /storage/*.key
 /storage/pail
 #/vendor
