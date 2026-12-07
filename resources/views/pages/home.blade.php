@@ -21,6 +21,10 @@
         ], true))
             ? $heroTitleCustom
             : __('hero_title');
+        $heroSubtitleCustom = $identitas?->getTranslation('subtitle', $currentLocale, false);
+        $heroSubtitleText = ($heroSubtitleCustom && !str_starts_with($heroSubtitleCustom, 'NPSN:') && !str_starts_with($heroSubtitleCustom, 'الرقم الوطني'))
+            ? $heroSubtitleCustom
+            : __('hero_subtitle');
     @endphp
 
     {{-- 2. Hero Section (Full-Width Immersive Editorial Banner with Auto-Sliding Background) --}}
@@ -42,7 +46,7 @@
              x-init="start()"
              @mouseenter="stop()"
              @mouseleave="start()"
-             class="relative overflow-hidden bg-footer-forest min-h-[320px] sm:min-h-[380px] lg:min-h-[420px] flex items-center pt-10 pb-20 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24">
+             class="relative overflow-hidden bg-footer-forest min-h-[380px] sm:min-h-[420px] lg:min-h-[450px] flex items-center pt-8 pb-16 sm:pt-10 sm:pb-20 lg:pt-12 lg:pb-24">
         {{-- Auto-Sliding Background Images --}}
         <template x-for="(slide, idx) in slides" :key="idx">
             <img :src="slide"
@@ -58,7 +62,7 @@
         <div class="absolute inset-0 krawangan-dark" aria-hidden="true"></div>
 
         {{-- Hero Background Slide Dots --}}
-        <div x-show="slides.length > 1" x-cloak class="absolute bottom-13 sm:bottom-16 end-4 sm:end-6 lg:end-12 z-20 flex items-center gap-1.5">
+        <div x-show="slides.length > 1" x-cloak class="absolute bottom-14 sm:bottom-16 end-6 lg:end-12 z-20 flex items-center gap-1.5">
             <template x-for="(slide, idx) in slides" :key="'dot-' + idx">
                 <button type="button"
                         @click="activeSlide = idx"
@@ -76,26 +80,30 @@
             <circle cx="50" cy="50" r="8" stroke="#8BC34A" stroke-width="1.2"></circle>
         </svg>
 
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-gutter-lg lg:px-gutter-xl w-full">
-            <div class="max-w-2xl flex flex-col items-start gap-5 lg:gap-6 text-start">
+        <div class="relative z-10 max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl w-full">
+            <div class="max-w-2xl flex flex-col items-start {{ $currentLocale === 'ar' ? 'gap-4 lg:gap-5 py-1' : 'gap-4 lg:gap-5' }} text-start">
                 <div class="{{ $currentLocale === 'ar' ? 'space-y-3 sm:space-y-3.5' : 'space-y-2 sm:space-y-2.5' }}">
                     <p @if ($currentLocale === 'ar') style="font-family: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', sans-serif;" @endif
                        class="{{ $currentLocale === 'ar' ? 'text-sm sm:text-base md:text-lg font-medium tracking-normal leading-relaxed' : 'text-xs sm:text-sm font-bold uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug' }} text-gold-accent">
                         {{ __('hero_badge') }}
                     </p>
 
-                    <h1 class="text-2xl sm:text-3xl md:text-4xl {{ $currentLocale === 'ar' ? 'lg:text-[38px] leading-[1.45] tracking-normal' : 'lg:text-[40px] leading-[1.2] tracking-tight' }} font-bold text-on-footer text-balance">
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl {{ $currentLocale === 'ar' ? 'lg:text-[38px] leading-[1.45] tracking-normal' : 'lg:text-[40px] leading-[1.18] tracking-tight' }} font-bold text-on-footer text-balance">
                         {{ $heroTitleText }}
                     </h1>
                 </div>
 
-                <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3.5 w-full sm:w-auto">
+                <p class="{{ $currentLocale === 'ar' ? 'text-base sm:text-lg leading-relaxed' : 'text-body-lg' }} text-on-footer-muted max-w-prose text-pretty">
+                    {{ $heroSubtitleText }}
+                </p>
+
+                <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-gutter-md pt-1 w-full sm:w-auto">
                     <a href="{{ route('contact', ['locale' => $currentLocale]) }}#spmb"
-                       class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg bg-gold-accent text-on-surface text-label-lg transition-opacity duration-150 hover:opacity-90 shadow-md w-full sm:w-auto">
+                       class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-gold-accent text-on-surface text-label-lg transition-opacity duration-150 hover:opacity-90 shadow-md w-full sm:w-auto">
                         <span>{{ __('home_cta_register') }} &#8599;</span>
                     </a>
                     <a href="{{ route('profile', ['locale' => $currentLocale]) }}"
-                       class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border border-on-footer/60 bg-footer-forest/30 text-on-footer text-label-lg transition-colors duration-150 hover:bg-surface/15 w-full sm:w-auto">
+                       class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-on-footer/60 bg-footer-forest/30 text-on-footer text-label-lg transition-colors duration-150 hover:bg-surface/15 w-full sm:w-auto">
                         <span>{{ __('home_cta_profile') }}</span>
                     </a>
                 </div>

@@ -3,9 +3,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
-    <meta name="supported-color-schemes" content="light">
-    <meta name="theme-color" content="#1B5E20">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') | SIMS SMA Al-Itsbatiyah DUBA</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-smai.png') }}">
