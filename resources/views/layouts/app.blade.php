@@ -42,6 +42,12 @@
         if (str_starts_with($resolvedOgImage, '/')) {
             $resolvedOgImage = url($resolvedOgImage);
         }
+        $ogExt = strtolower(pathinfo(parse_url($resolvedOgImage, PHP_URL_PATH) ?: '', PATHINFO_EXTENSION));
+        $ogMimeType = match ($ogExt) {
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            default => 'image/jpeg',
+        };
     @endphp
     <meta property="og:site_name" content="{{ $layoutSchoolName }} {{ $layoutSchoolSubtitle }}">
     <meta property="og:locale" content="{{ match(app()->getLocale()) { 'en' => 'en_US', 'ar' => 'ar_SA', default => 'id_ID' } }}">
@@ -53,6 +59,7 @@
     @if (str_starts_with($resolvedOgImage, 'https://'))
         <meta property="og:image:secure_url" content="{{ $resolvedOgImage }}">
     @endif
+    <meta property="og:image:type" content="{{ $ogMimeType }}">
     <meta property="og:image:width" content="@yield('og_image_width', '1200')">
     <meta property="og:image:height" content="@yield('og_image_height', '675')">
     <meta property="og:image:alt" content="@yield('og_image_alt', $layoutSchoolName)">
@@ -66,7 +73,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     @if (app()->getLocale() === 'ar')
-        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @else
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @endif

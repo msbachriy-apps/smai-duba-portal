@@ -66,33 +66,40 @@
                         :aria-expanded="langOpen.toString()"
                         aria-haspopup="true"
                         aria-label="{{ __('nav_language') }}"
-                        class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-border-subtle bg-surface-alabaster text-on-surface hover:border-primary/40 hover:text-primary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                    <span class="material-symbols-outlined text-[16px] text-primary">language</span>
-                    <span class="text-xs font-semibold uppercase">{{ $locales[$currentLocale]['short'] ?? strtoupper($currentLocale) }}</span>
-                    <span class="material-symbols-outlined text-[14px] text-on-surface-muted transition-transform duration-150" :class="langOpen ? 'rotate-180' : ''">expand_more</span>
+                        :class="langOpen ? 'border-primary bg-primary-container/50 text-primary' : 'border-border-subtle bg-surface-alabaster text-on-surface hover:border-primary/50 hover:bg-primary-container/30 hover:text-primary'"
+                        class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-bold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">
+                    <svg class="h-4 w-4 text-primary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+                    </svg>
+                    <span class="tracking-wide uppercase">{{ $locales[$currentLocale]['short'] ?? strtoupper($currentLocale) }}</span>
+                    <svg class="h-3.5 w-3.5 text-on-surface-muted transition-transform duration-150 shrink-0" :class="langOpen ? 'rotate-180 text-primary' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
                 </button>
 
                 <div x-show="langOpen"
                      x-cloak
                      x-transition:enter="transition ease-out duration-150"
-                     x-transition:enter-start="opacity-0 scale-95"
-                     x-transition:enter-end="opacity-100 scale-100"
+                     x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
                      x-transition:leave="transition ease-in duration-100"
                      x-transition:leave-start="opacity-100 scale-100"
                      x-transition:leave-end="opacity-0 scale-95"
                      role="menu"
                      aria-label="{{ __('nav_language') }}"
-                     class="absolute end-0 mt-2 w-48 rounded-xl bg-surface border border-border-subtle shadow-lg py-1.5 z-50">
+                     class="absolute end-0 mt-2 w-52 rounded-2xl bg-surface border border-border-subtle shadow-xl ring-1 ring-black/5 p-1.5 z-50 space-y-0.5">
                     @foreach ($locales as $code => $item)
                         <a href="{{ route($currentRouteName, array_merge($currentRouteParams, ['locale' => $code])) }}"
                            role="menuitem"
-                           class="flex items-center justify-between px-3.5 py-2 text-start text-label-md transition-colors {{ $currentLocale === $code ? 'bg-primary-container text-primary font-semibold' : 'text-on-surface-muted hover:bg-surface-alabaster hover:text-on-surface' }}">
+                           class="flex items-center justify-between rounded-xl px-3 py-2 text-start text-xs transition-colors {{ $currentLocale === $code ? 'bg-primary-container text-primary font-bold' : 'text-on-surface-muted font-medium hover:bg-surface-alabaster hover:text-on-surface' }}">
                             <span class="flex items-center gap-2.5">
-                                <span class="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface-alabaster border border-border-subtle text-on-surface">{{ $item['short'] }}</span>
+                                <span class="inline-flex h-6 w-7 items-center justify-center rounded-lg text-[10px] font-bold uppercase tracking-wider {{ $currentLocale === $code ? 'bg-primary text-on-primary' : 'bg-surface-alabaster border border-border-subtle text-on-surface' }}">{{ $item['short'] }}</span>
                                 <span>{{ $item['name'] }}</span>
                             </span>
                             @if ($currentLocale === $code)
-                                <span class="material-symbols-outlined text-[16px] text-primary">check</span>
+                                <svg class="h-4 w-4 text-primary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                                </svg>
                             @endif
                         </a>
                     @endforeach

@@ -101,8 +101,7 @@
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-gutter-lg lg:px-gutter-xl w-full">
             <div class="max-w-2xl flex flex-col items-start gap-5 sm:gap-4 lg:gap-5 text-start">
                 <div class="{{ $currentLocale === 'ar' ? 'space-y-3 sm:space-y-3.5' : 'space-y-2 sm:space-y-2.5' }}">
-                    <p @if ($currentLocale === 'ar') style="font-family: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', sans-serif;" @endif
-                       class="{{ $currentLocale === 'ar' ? 'text-sm sm:text-base md:text-lg font-medium tracking-normal leading-relaxed' : 'text-xs sm:text-sm font-bold uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug' }} text-gold-accent">
+                    <p class="{{ $currentLocale === 'ar' ? 'text-sm sm:text-base md:text-lg font-semibold leading-relaxed' : 'text-xs sm:text-sm font-bold uppercase tracking-[0.08em] sm:tracking-[0.12em] leading-snug' }} text-gold-accent">
                         {{ __('hero_badge') }}
                     </p>
 
@@ -513,7 +512,7 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
                     {{-- Featured Lead Article --}}
                     @if ($leadArticle)
                         <article class="group lg:col-span-6 h-full rounded-2xl bg-surface border border-border-subtle overflow-hidden shadow-xs flex flex-col text-start transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
@@ -560,11 +559,11 @@
                         </article>
                     @endif
 
-                    {{-- Side Compact List (Up to 4 Articles) --}}
+                    {{-- Side Compact List (Up to 4 Articles, stacked cleanly from top) --}}
                     @if ($sideArticles->isNotEmpty())
-                        <div class="lg:col-span-6 flex flex-col justify-between gap-3">
+                        <div class="lg:col-span-6 flex flex-col gap-3">
                             @foreach ($sideArticles as $idx => $article)
-                                <article class="group flex-1 rounded-xl bg-surface border border-border-subtle p-3 sm:p-3.5 flex items-center gap-3.5 text-start shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-sm">
+                                <article class="group rounded-xl bg-surface border border-border-subtle p-3 sm:p-3.5 flex items-center gap-3.5 text-start shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-sm">
                                     <a href="{{ route('articles.show', ['locale' => $currentLocale, 'slug' => $article->slug]) }}"
                                        class="w-24 h-20 sm:w-28 sm:h-22 shrink-0 overflow-hidden rounded-lg bg-surface-alabaster">
                                         <img src="{{ $article->image_url }}"
