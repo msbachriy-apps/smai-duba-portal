@@ -2,8 +2,11 @@ FROM php:8.4-cli
 
 WORKDIR /app
 
-# Install ekstensi PHP dasar yang dibutuhkan Laravel & MySQL
-RUN docker-php-ext-install pdo pdo_mysql
+# Install ekstensi wajib Laravel (MySQL, GD/ZIP jika perlu)
+RUN apt-get update && apt-get install -y libpng-dev libjpeg-dev libfreetype6-dev zip unzip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo pdo_mysql gd \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY . /app
 
